@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Arcanada-one/custodium-programs/schemas/lifecycle-event/v1.schema.json",
+  "title": "custodium.lifecycle-event/1",
+  "description": "One monotonic lifecycle record for a program revision. Archive is not revocation or deletion, and restoring old bytes never restores old permission. Events here are proposals for the authoritative catalogue; they grant nothing by themselves.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "program_id", "revision", "sequence", "state", "reason", "at"],
+  "properties": {
+    "schema": {"const": "custodium.lifecycle-event/1"},
+    "program_id": {"type": "string", "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$", "maxLength": 128},
+    "revision": {"type": "string", "pattern": "^[1-9][0-9]{0,8}$"},
+    "sequence": {"type": "integer", "minimum": 1, "description": "Monotonic per program family; arrival time never defines latest truth."},
+    "state": {"enum": ["draft", "qualified", "active", "deprecated", "archived", "revoked"]},
+    "reason": {"type": "string", "minLength": 1, "maxLength": 500},
+    "replacement": {"type": "string", "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+/[1-9][0-9]*$"},
+    "at": {"type": "string", "format": "date-time"}
+  }
+}

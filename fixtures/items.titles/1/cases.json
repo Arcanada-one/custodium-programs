@@ -1,0 +1,14 @@
+{
+  "program": "items.titles/1",
+  "note": "Synthetic parameter sets. One source revision serves every case; a new project, state or limit is an argument, not a new file.",
+  "valid": [
+    {"name": "open task titles", "input": {"project_id": "demo-tasks", "state": "open", "limit": 20}},
+    {"name": "closed note titles, small pages", "input": {"project_id": "demo-notes", "state": "closed", "limit": 5, "page_size": 2}}
+  ],
+  "invalid": [
+    {"name": "caller-chosen URL is not a parameter", "input": {"project_id": "demo-tasks", "state": "open", "limit": 5, "url": "https://example.invalid/"}},
+    {"name": "unknown state", "input": {"project_id": "demo-tasks", "state": "any", "limit": 5}},
+    {"name": "limit above the declared bound", "input": {"project_id": "demo-tasks", "state": "open", "limit": 100000}},
+    {"name": "missing required project", "input": {"state": "open", "limit": 5}}
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "schema": "custodium.library-package/1",
+  "program_id": "items.titles",
+  "revision": "1",
+  "semver": "1.0.0",
+  "title": "List item titles across pages",
+  "purpose": "Collect titles of items in a given state from any project that implements items.list/1.",
+  "tags": [
+    "titles",
+    "list",
+    "items",
+    "tasks",
+    "notes"
+  ],
+  "use_cases": [
+    "list open task titles",
+    "list note titles"
+  ],
+  "runtime": {
+    "profile": "pure-step/1",
+    "abi": "step(input,state)"
+  },
+  "entrypoint": "program.js",
+  "source_closure": [
+    {
+      "path": "program.js",
+      "sha256": "f9bd1abd4e633eeb16cec82d14e8ce5a0e9a6df2c9e800e6de41130c7f759a21",
+      "media_type": "text/javascript",
+      "bytes": 1064
+    },
+    {
+      "path": "input.schema.json",
+      "sha256": "507679537f5bc00654120ba647c85cf89c5c040f095f19fdc362a2b95efac174",
+      "media_type": "application/schema+json",
+      "bytes": 497
+    },
+    {
+      "path": "output.schema.json",
+      "sha256": "369aef020c207547832c5f59b0d17302b944360eb42910d1551a0ed07cdab587",
+      "media_type": "application/schema+json",
+      "bytes": 447
+    }
+  ],
+  "input_schema": "input.schema.json",
+  "output_schema": "output.schema.json",
+  "dependencies": [
+    {
+      "kind": "interface",
+      "ref": "items.list/1"
+    }
+  ],
+  "effects": {
+    "max_risk_class": "read",
+    "kinds": [
+      "read"
+    ]
+  },
+  "budgets": {
+    "max_calls": 8,
+    "wall_time_ms": 5000,
+    "memory_mib": 32,
+    "max_output_bytes": 65536
+  },
+  "provenance": {
+    "authoring_basis": "human",
+    "license": "MIT",
+    "derived_from": "https://github.com/Arcanada-one/custodium-arcana/blob/74aea662f5f458e97960472ce5c03b36c0973c4c/custodium/fixtures/programs/items.titles.json"
+  }
+}

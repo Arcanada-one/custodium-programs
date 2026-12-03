@@ -1,0 +1,113 @@
+#!/usr/bin/env python3
+"""Validate every program package in this repository. Source-only: nothing is executed or imported.
+
+Checks per package (programs/<domain>/<family>/revisions/<revision>/manifest.json):
+  1. the record matches schemas/library-package/v1.schema.json;
+  2. program_id and revision match the directory names;
+  3. the source closure lists exactly the package files except manifest.json, and each byte digest and size match;
+  4. the entrypoint and both schemas are in the closure, and the schemas are valid JSON Schema 2020-12 objects
+     with additionalProperties=false on the input;
+  5. the entrypoint defines step() and uses none of the forbidden constructs (network, modules, eval, timers,
+     ambient clock or randomness);
+  6. synthetic fixture cases in fixtures/<family>/<revision>/cases.json are accepted or rejected by the input schema
+     as declared.
+Usage: python3 tools/validate.py [repository root]. Exit status 0 only when every package passes.
+"""
+import hashlib
+import json
+import re
+import sys
+from pathlib import Path
+
+import jsonschema
+
+FORBIDDEN = [
+    (r"\brequire\s*\(", "module loading"), (r"\bimport\b", "module loading"), (r"\beval\s*\(", "eval"),
+    (r"\bFunction\s*\(", "dynamic code"), (r"\bfetch\s*\(", "network"), (r"XMLHttpRequest|WebSocket", "network"),
+    (r"\bprocess\b|\bglobalThis\b|\bDeno\b|\bBun\b", "host access"), (r"\bsetTimeout|\bsetInterval", "timers"),
+    (r"\bDate\s*\.\s*now|\bnew\s+Date\b|\bMath\s*\.\s*random", "ambient clock or randomness"),
+]
+
+
+def check_package(root: Path, manifest_path: Path, package_schema: dict) -> list[str]:
+    errs = []
+    pkg = manifest_path.parent
+    try:
+        m = json.loads(manifest_path.read_text())
+    except ValueError as e:
+        return [f"{manifest_path}: not JSON ({e})"]
+    for e in jsonschema.Draft202012Validator(package_schema).iter_errors(m):
+        errs.append(f"{manifest_path}: {'/'.join(map(str, e.path)) or '<root>'}: {e.message}")
+    if errs:
+        return errs
+    family, revision = pkg.parent.parent.name, pkg.name
+    if m["program_id"] != family or m["revision"] != revision:
+        errs.append(f"{manifest_path}: program_id/revision {m['program_id']}/{m['revision']} != directory {family}/{revision}")
+    listed = {c["path"]: c for c in m["source_closure"]}
+    on_disk = {str(p.relative_to(pkg)) for p in pkg.rglob("*") if p.is_file() and p.name != "manifest.json"}
+    for extra in sorted(on_disk - listed.keys()):
+        errs.append(f"{pkg}: file {extra} is not in the source closure")
+    for missing in sorted(listed.keys() - on_disk):
+        errs.append(f"{pkg}: closure names {missing}, which does not exist")
+    for path, c in listed.items():
+        f = pkg / path
+        if f.is_file():
+            raw = f.read_bytes()
+            if hashlib.sha256(raw).hexdigest() != c["sha256"] or len(raw) != c["bytes"]:
+                errs.append(f"{pkg}: {path} does not match its digest or size")
+    for key in ("entrypoint", "input_schema", "output_schema"):
+        if m[key] not in listed:
+            errs.append(f"{pkg}: {key} {m[key]} is not in the source closure")
+    if errs:
+        return errs
+    schemas = {}
+    for key in ("input_schema", "output_schema"):
+        try:
+            s = json.loads((pkg / m[key]).read_text())
+            jsonschema.Draft202012Validator.check_schema(s)
+            schemas[key] = s
+        except (ValueError, jsonschema.SchemaError) as e:
+            errs.append(f"{pkg}: {m[key]} is not a valid JSON Schema ({str(e).splitlines()[0]})")
+    if "input_schema" in schemas and (schemas["input_schema"].get("type") != "object"
+                                      or schemas["input_schema"].get("additionalProperties") is not False):
+        errs.append(f"{pkg}: the input schema must be an object with additionalProperties=false")
+    src = (pkg / m["entrypoint"]).read_text()
+    code = re.sub(r"//[^\n]*|/\*.*?\*/", "", src, flags=re.S)
+    if not re.search(r"\bfunction\s+step\s*\(", code):
+        errs.append(f"{pkg}: {m['entrypoint']} does not define function step(input, state)")
+    for rx, what in FORBIDDEN:
+        if re.search(rx, code):
+            errs.append(f"{pkg}: {m['entrypoint']} uses a forbidden construct ({what})")
+    cases = root / "fixtures" / family / revision / "cases.json"
+    if not cases.is_file():
+        errs.append(f"{pkg}: no synthetic cases at {cases.relative_to(root)}")
+    elif "input_schema" in schemas:
+        c = json.loads(cases.read_text())
+        v = jsonschema.Draft202012Validator(schemas["input_schema"])
+        if not c.get("valid") or not c.get("invalid"):
+            errs.append(f"{cases}: needs at least one valid and one invalid case")
+        for case in c.get("valid", []):
+            if not v.is_valid(case["input"]):
+                errs.append(f"{cases}: valid case {case['name']!r} is rejected by the input schema")
+        for case in c.get("invalid", []):
+            if v.is_valid(case["input"]):
+                errs.append(f"{cases}: invalid case {case['name']!r} is accepted by the input schema")
+    return errs
+
+
+def main(root: Path) -> int:
+    package_schema = json.loads((root / "schemas/library-package/v1.schema.json").read_text())
+    jsonschema.Draft202012Validator.check_schema(package_schema)
+    jsonschema.Draft202012Validator.check_schema(json.loads((root / "schemas/lifecycle-event/v1.schema.json").read_text()))
+    manifests = sorted((root / "programs").glob("*/*/revisions/*/manifest.json"))
+    errs = [] if manifests else ["no packages found under programs/"]
+    for mp in manifests:
+        errs += check_package(root, mp, package_schema)
+    for e in errs:
+        print("FAIL", e)
+    print(f"{len(manifests)} package(s), {len(errs)} problem(s)")
+    return 1 if errs else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(Path(sys.argv[1] if len(sys.argv) > 1 else Path(__file__).resolve().parent.parent)))
