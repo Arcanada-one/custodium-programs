@@ -43,7 +43,7 @@ python3 tools/validate.py
 python3 -m pytest -q tests
 ```
 
-`validate.py` checks each package against the schema, matches directory names, verifies that the source closure is complete and unaltered, requires a closed input schema, rejects forbidden constructs in the entrypoint (module loading, network, eval, host access, timers, ambient clock or randomness), and confirms that the synthetic cases are accepted or rejected as declared. It is a static check, not a sandbox and not admission.
+`validate.py` checks each package against the schema, matches directory names, verifies that the source closure lists every regular file once and is unaltered (repeated paths, unlisted files at any depth and symbolic links are refused), requires a closed input schema, rejects selected lexical forms of forbidden constructs in the entrypoint (module loading, network, eval, host access, timers, ambient clock or randomness), and confirms that the synthetic cases are accepted or rejected as declared. It is a static lint, not a sandbox, not a capability-confinement proof and not admission: computed property access, for example, is not detected.
 
 ## Lifecycle
 

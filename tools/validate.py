@@ -4,7 +4,8 @@
 Checks per package (programs/<domain>/<family>/revisions/<revision>/manifest.json):
   1. the record matches schemas/library-package/v1.schema.json;
   2. program_id and revision match the directory names;
-  3. the source closure lists exactly the package files except manifest.json, and each byte digest and size match;
+  3. the source closure lists exactly the package's regular files except the root manifest.json, once each, with no
+     symbolic links anywhere in the package, and each byte digest and size match;
   4. the entrypoint and both schemas are in the closure, and the schemas are valid JSON Schema 2020-12 objects
      with additionalProperties=false on the input;
   5. the entrypoint defines step() and uses none of the forbidden constructs (network, modules, eval, timers,
@@ -43,15 +44,28 @@ def check_package(root: Path, manifest_path: Path, package_schema: dict) -> list
     family, revision = pkg.parent.parent.name, pkg.name
     if m["program_id"] != family or m["revision"] != revision:
         errs.append(f"{manifest_path}: program_id/revision {m['program_id']}/{m['revision']} != directory {family}/{revision}")
+    paths = [c["path"] for c in m["source_closure"]]
+    for dup in sorted({x for x in paths if paths.count(x) > 1}):
+        errs.append(f"{pkg}: closure lists {dup} more than once")
+    if errs:
+        return errs
     listed = {c["path"]: c for c in m["source_closure"]}
-    on_disk = {str(p.relative_to(pkg)) for p in pkg.rglob("*") if p.is_file() and p.name != "manifest.json"}
+    on_disk = set()
+    for p in pkg.rglob("*"):
+        rel = p.relative_to(pkg).as_posix()
+        if p.is_symlink():
+            errs.append(f"{pkg}: {rel} is a symbolic link; only regular files are allowed")
+        elif p.is_file() and rel != "manifest.json":
+            on_disk.add(rel)
+    if errs:
+        return errs
     for extra in sorted(on_disk - listed.keys()):
         errs.append(f"{pkg}: file {extra} is not in the source closure")
     for missing in sorted(listed.keys() - on_disk):
         errs.append(f"{pkg}: closure names {missing}, which does not exist")
     for path, c in listed.items():
         f = pkg / path
-        if f.is_file():
+        if path in on_disk:
             raw = f.read_bytes()
             if hashlib.sha256(raw).hexdigest() != c["sha256"] or len(raw) != c["bytes"]:
                 errs.append(f"{pkg}: {path} does not match its digest or size")

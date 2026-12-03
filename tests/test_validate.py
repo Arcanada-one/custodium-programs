@@ -84,3 +84,34 @@ def test_a_fixture_case_marked_invalid_that_the_schema_accepts_is_refused(repo):
     c["invalid"].append({"name": "actually valid", "input": {"project_id": "x", "state": "open", "limit": 1}})
     p.write_text(json.dumps(c))
     assert validate.main(repo) == 1
+
+
+def _digest(raw):
+    import hashlib
+    return hashlib.sha256(raw).hexdigest()
+
+
+def test_a_repeated_closure_path_is_refused(repo, capsys):
+    """An earlier wrong declaration must not disappear behind a later correct one."""
+    edit_manifest(repo, lambda m: m["source_closure"].insert(0, dict(m["source_closure"][0], sha256="0" * 64)))
+    assert validate.main(repo) == 1
+    assert "more than once" in capsys.readouterr().out
+
+
+def test_an_unlisted_nested_manifest_json_is_refused(repo, capsys):
+    (repo / PKG / "notes").mkdir()
+    (repo / PKG / "notes" / "manifest.json").write_text("{}\n")
+    assert validate.main(repo) == 1
+    assert "notes/manifest.json is not in the source closure" in capsys.readouterr().out
+
+
+def test_a_listed_symlink_is_refused(repo, tmp_path_factory, capsys):
+    outside = tmp_path_factory.mktemp("outside") / "synthetic.md"
+    outside.write_text("synthetic, not secret\n")
+    link = repo / PKG / "notes.md"
+    link.symlink_to(outside)
+    raw = outside.read_bytes()
+    edit_manifest(repo, lambda m: m["source_closure"].append(
+        {"path": "notes.md", "sha256": _digest(raw), "media_type": "text/markdown", "bytes": len(raw)}))
+    assert validate.main(repo) == 1
+    assert "notes.md is a symbolic link" in capsys.readouterr().out
