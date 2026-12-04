@@ -169,3 +169,52 @@ def test_a_supported_local_reference_is_admitted(repo, no_retrieval):
     _embed(repo, "output.schema.json", lambda s: (s.setdefault("$defs", {}).update(n={"type": "integer"}),
                                                   s.setdefault("properties", {}).update(probe={"$ref": "#/$defs/n"})))
     assert validate.main(repo) == 0
+
+
+# ---------------------------------------------------------------- LIB-02 C77: strict JSON, same as the importer
+def _raw_member(repo, name, raw):
+    """Write raw bytes for one closure member and re-pin its digest and size, so only strict parsing can fail."""
+    (repo / PKG / name).write_bytes(raw)
+    edit_manifest(repo, lambda m: [c.update(sha256=_digest(raw), bytes=len(raw))
+                                   for c in m["source_closure"] if c["path"] == name])
+
+
+def test_a_duplicate_record_member_is_refused(repo, capsys):
+    p = repo / PKG / "manifest.json"
+    text = json.dumps(json.loads(p.read_text()), indent=2)
+    p.write_text(text.replace('"max_risk_class": "read"', '"max_risk_class": "write_reversible", "max_risk_class": "read"', 1))
+    assert validate.main(repo) == 1
+    assert "not strict JSON (duplicate member 'max_risk_class')" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("name, mutate, reason", [
+    ("input.schema.json", lambda t: t.replace('"additionalProperties": false', '"additionalProperties": false, "additionalProperties": true', 1),
+     "duplicate member 'additionalProperties'"),
+    ("output.schema.json", lambda t: t.rstrip()[:-1] + ', "properties": {"a": {}, "\\u0061": {}}}', "duplicate member 'a'"),
+    ("input.schema.json", lambda t: t.replace('"additionalProperties": false', '"additionalProperties": false, "maxProperties": NaN', 1),
+     "non-JSON constant NaN"),
+    ("input.schema.json", lambda t: t.replace('"additionalProperties": false', '"additionalProperties": false, "maxProperties": Infinity', 1),
+     "non-JSON constant Infinity"),
+    ("input.schema.json", lambda t: t.replace('"additionalProperties": false', '"additionalProperties": false, "maxProperties": 1e999', 1),
+     "non-finite number 1e999"),
+])
+def test_a_schema_outside_strict_json_is_refused(repo, capsys, name, mutate, reason):
+    text = (repo / PKG / name).read_text()
+    changed = mutate(text)
+    assert changed != text
+    _raw_member(repo, name, changed.encode())
+    assert validate.main(repo) == 1
+    assert f"{name} is not strict JSON ({reason})" in capsys.readouterr().out
+
+
+def test_a_record_in_another_unicode_encoding_is_refused(repo, capsys):
+    p = repo / PKG / "manifest.json"
+    p.write_bytes(p.read_text().encode("utf-16"))
+    assert validate.main(repo) == 1
+    assert "not strict JSON" in capsys.readouterr().out
+
+
+def test_strict_json_control_reformatted_schema_still_passes(repo):
+    name = "input.schema.json"
+    _raw_member(repo, name, json.dumps(json.loads((repo / PKG / name).read_text()), indent=4).encode())
+    assert validate.main(repo) == 0

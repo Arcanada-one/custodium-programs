@@ -6,6 +6,8 @@ Checks per package (programs/<domain>/<family>/revisions/<revision>/manifest.jso
   2. program_id and revision match the directory names;
   3. the source closure lists exactly the package's regular files except the root manifest.json, once each, with no
      symbolic links anywhere in the package, and each byte digest and size match;
+  0. the record, both schemas and the fixture cases are strict UTF-8 JSON: no duplicate member name (also after
+     unescaping), no NaN/Infinity and no number that overflows to a non-finite float (C77, same as the importer);
   4. the entrypoint and both schemas are in the closure, and both schemas pass tools/schema_policy.py: JSON Schema
      2020-12 only (also in every subschema and reference target), every $ref/$dynamicRef resolving inside the schema
      file itself, nothing fetched from a file or the network; the input is an object with additionalProperties=false;
@@ -24,7 +26,7 @@ from pathlib import Path
 import jsonschema
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from schema_policy import closed_validator, schema_problem  # noqa: E402
+from schema_policy import closed_validator, schema_problem, strict_loads  # noqa: E402
 
 FORBIDDEN = [
     (r"\brequire\s*\(", "module loading"), (r"\bimport\b", "module loading"), (r"\beval\s*\(", "eval"),
@@ -38,9 +40,9 @@ def check_package(root: Path, manifest_path: Path, package_schema: dict) -> list
     errs = []
     pkg = manifest_path.parent
     try:
-        m = json.loads(manifest_path.read_text())
-    except ValueError as e:
-        return [f"{manifest_path}: not JSON ({e})"]
+        m = strict_loads(manifest_path.read_bytes())
+    except (ValueError, RecursionError) as e:
+        return [f"{manifest_path}: not strict JSON ({e})"]
     for e in jsonschema.Draft202012Validator(package_schema).iter_errors(m):
         errs.append(f"{manifest_path}: {'/'.join(map(str, e.path)) or '<root>'}: {e.message}")
     if errs:
@@ -81,9 +83,9 @@ def check_package(root: Path, manifest_path: Path, package_schema: dict) -> list
     schemas = {}
     for key in ("input_schema", "output_schema"):
         try:
-            s = json.loads((pkg / m[key]).read_text())
-        except ValueError as e:
-            errs.append(f"{pkg}: {m[key]} is not JSON ({str(e).splitlines()[0]})")
+            s = strict_loads((pkg / m[key]).read_bytes())
+        except (ValueError, RecursionError) as e:
+            errs.append(f"{pkg}: {m[key]} is not strict JSON ({str(e).splitlines()[0]})")
             continue
         problem = schema_problem(s)
         if problem is not None:
@@ -104,7 +106,10 @@ def check_package(root: Path, manifest_path: Path, package_schema: dict) -> list
     if not cases.is_file():
         errs.append(f"{pkg}: no synthetic cases at {cases.relative_to(root)}")
     elif "input_schema" in schemas:
-        c = json.loads(cases.read_text())
+        try:
+            c = strict_loads(cases.read_bytes())
+        except (ValueError, RecursionError) as e:
+            return errs + [f"{cases}: not strict JSON ({e})"]
         v = closed_validator(schemas["input_schema"])
         if not c.get("valid") or not c.get("invalid"):
             errs.append(f"{cases}: needs at least one valid and one invalid case")
