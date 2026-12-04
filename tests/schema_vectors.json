@@ -131,6 +131,35 @@
   },
   {
    "invalid": [
+    1
+   ],
+   "name": "unreferenced-embedded-resource-with-relative-ref",
+   "schema": {
+    "$defs": {
+     "inner": {
+      "$defs": {
+       "n": {
+        "type": "integer"
+       }
+      },
+      "$id": "https://custodium.invalid/alone.json",
+      "properties": {
+       "v": {
+        "$ref": "#/$defs/n"
+       }
+      },
+      "type": "object"
+     }
+    },
+    "type": "object"
+   },
+   "valid": [
+    {}
+   ],
+   "verdict": "admit"
+  },
+  {
+   "invalid": [
     {
      "child": 1
     }
@@ -394,6 +423,36 @@
    "name": "non-string-dialect",
    "schema": {
     "$schema": 7,
+    "type": "object"
+   },
+   "verdict": "refuse"
+  },
+  {
+   "name": "ref-into-annotation-reaches-draft-07",
+   "schema": {
+    "properties": {
+     "a": {
+      "default": {
+       "$schema": "http://json-schema.org/draft-07/schema#",
+       "type": "integer"
+      }
+     },
+     "b": {
+      "$ref": "#/properties/a/default"
+     }
+    },
+    "type": "object"
+   },
+   "verdict": "refuse"
+  },
+  {
+   "name": "invalid-keyword-value",
+   "schema": {
+    "properties": {
+     "a": {
+      "type": "nonsense"
+     }
+    },
     "type": "object"
    },
    "verdict": "refuse"
