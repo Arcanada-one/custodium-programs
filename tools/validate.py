@@ -6,8 +6,9 @@ Checks per package (programs/<domain>/<family>/revisions/<revision>/manifest.jso
   2. program_id and revision match the directory names;
   3. the source closure lists exactly the package's regular files except the root manifest.json, once each, with no
      symbolic links anywhere in the package, and each byte digest and size match;
-  4. the entrypoint and both schemas are in the closure, and the schemas are valid JSON Schema 2020-12 objects
-     with additionalProperties=false on the input;
+  4. the entrypoint and both schemas are in the closure, and both schemas pass tools/schema_policy.py: JSON Schema
+     2020-12 only (also in every subschema and reference target), every $ref/$dynamicRef resolving inside the schema
+     file itself, nothing fetched from a file or the network; the input is an object with additionalProperties=false;
   5. the entrypoint defines step() and uses none of the forbidden constructs (network, modules, eval, timers,
      ambient clock or randomness);
   6. synthetic fixture cases in fixtures/<family>/<revision>/cases.json are accepted or rejected by the input schema
@@ -21,6 +22,9 @@ import sys
 from pathlib import Path
 
 import jsonschema
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from schema_policy import closed_validator, schema_problem  # noqa: E402
 
 FORBIDDEN = [
     (r"\brequire\s*\(", "module loading"), (r"\bimport\b", "module loading"), (r"\beval\s*\(", "eval"),
@@ -78,10 +82,14 @@ def check_package(root: Path, manifest_path: Path, package_schema: dict) -> list
     for key in ("input_schema", "output_schema"):
         try:
             s = json.loads((pkg / m[key]).read_text())
-            jsonschema.Draft202012Validator.check_schema(s)
+        except ValueError as e:
+            errs.append(f"{pkg}: {m[key]} is not JSON ({str(e).splitlines()[0]})")
+            continue
+        problem = schema_problem(s)
+        if problem is not None:
+            errs.append(f"{pkg}: {m[key]} {problem}")
+        else:
             schemas[key] = s
-        except (ValueError, jsonschema.SchemaError) as e:
-            errs.append(f"{pkg}: {m[key]} is not a valid JSON Schema ({str(e).splitlines()[0]})")
     if "input_schema" in schemas and (schemas["input_schema"].get("type") != "object"
                                       or schemas["input_schema"].get("additionalProperties") is not False):
         errs.append(f"{pkg}: the input schema must be an object with additionalProperties=false")
@@ -97,7 +105,7 @@ def check_package(root: Path, manifest_path: Path, package_schema: dict) -> list
         errs.append(f"{pkg}: no synthetic cases at {cases.relative_to(root)}")
     elif "input_schema" in schemas:
         c = json.loads(cases.read_text())
-        v = jsonschema.Draft202012Validator(schemas["input_schema"])
+        v = closed_validator(schemas["input_schema"])
         if not c.get("valid") or not c.get("invalid"):
             errs.append(f"{cases}: needs at least one valid and one invalid case")
         for case in c.get("valid", []):

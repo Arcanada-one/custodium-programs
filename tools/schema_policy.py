@@ -1,0 +1,57 @@
+"""One schema policy for source qualification (LIB-02, C69/C205).
+
+schema_problem() is the same body as custodium-arcana custodium/schemas.py; both repositories test it against
+byte-identical tests/schema_vectors.json. Keep the two copies equal."""
+import jsonschema
+from referencing import Registry
+from referencing.exceptions import NoSuchResource, Unresolvable
+from referencing.jsonschema import DRAFT202012
+
+DIALECTS = ("https://json-schema.org/draft/2020-12/schema", "https://json-schema.org/draft/2020-12/schema#")
+
+
+def _no_retrieval(uri: str):
+    raise NoSuchResource(ref=uri)
+
+
+# Every validator gets this registry: a reference that is not inside the schema itself fails instead of being
+# fetched from a file or the network.
+CLOSED_REGISTRY = Registry(retrieve=_no_retrieval)
+
+
+def schema_problem(schema) -> "str | None":
+    """Why this schema is not admitted, or None. One policy for source qualification, catalog admission and
+    runtime validation: Draft 2020-12 only (an omitted $schema means 2020-12), at the root, in every subschema and
+    in every reference target; and every $ref/$dynamicRef resolves inside the schema itself. Only schema positions
+    are walked, so "$ref" text inside default, examples, const or enum is data, not a reference."""
+    if not isinstance(schema, (dict, bool)):
+        return "must be a JSON Schema object or boolean"
+    try:
+        jsonschema.Draft202012Validator.check_schema(schema)
+    except jsonschema.SchemaError as exc:
+        return f"is not a valid JSON Schema 2020-12: {exc.message}"
+    root = DRAFT202012.create_resource(schema)
+    registry = CLOSED_REGISTRY.with_resource(uri=root.id() or "", resource=root).crawl()
+    pending, seen = [(schema, registry.resolver(base_uri=root.id() or ""))], set()
+    while pending:
+        node, resolver = pending.pop()
+        if not isinstance(node, dict) or id(node) in seen:
+            continue
+        seen.add(id(node))
+        if "$schema" in node and node["$schema"] not in DIALECTS:
+            return f"declares the dialect {node['$schema']!r}; only JSON Schema 2020-12 is admitted"
+        if "$id" in node and node is not schema:
+            resolver = resolver.in_subresource(DRAFT202012.create_resource(node))
+        for keyword in ("$ref", "$dynamicRef"):
+            if keyword in node:
+                try:
+                    target = resolver.lookup(node[keyword])
+                except Unresolvable:
+                    return f"has a {keyword} {node[keyword]!r} that does not resolve inside the schema"
+                pending.append((target.contents, target.resolver))
+        pending.extend((sub, resolver) for sub in DRAFT202012.subresources_of(node))
+    return None
+
+
+def closed_validator(schema) -> jsonschema.Draft202012Validator:
+    return jsonschema.Draft202012Validator(schema, registry=CLOSED_REGISTRY)

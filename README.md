@@ -43,7 +43,7 @@ python3 tools/validate.py
 python3 -m pytest -q tests
 ```
 
-`validate.py` checks each package against the schema, matches directory names, verifies that the source closure lists every regular file once and is unaltered (repeated paths, unlisted files at any depth and symbolic links are refused), requires a closed input schema, rejects selected lexical forms of forbidden constructs in the entrypoint (module loading, network, eval, host access, timers, ambient clock or randomness), and confirms that the synthetic cases are accepted or rejected as declared. It is a static lint, not a sandbox, not a capability-confinement proof and not admission: computed property access, for example, is not detected.
+`validate.py` checks each package against the schema, matches directory names, verifies that the source closure lists every regular file once and is unaltered (repeated paths, unlisted files at any depth and symbolic links are refused), requires a closed input schema, holds both schemas to the shared schema policy (`tools/schema_policy.py`: JSON Schema 2020-12 only, in every subschema and reference target; every `$ref`/`$dynamicRef` resolves inside the schema file; nothing is fetched from a file or the network; the same body and `tests/schema_vectors.json` are in custodium-arcana), rejects selected lexical forms of forbidden constructs in the entrypoint (module loading, network, eval, host access, timers, ambient clock or randomness), and confirms that the synthetic cases are accepted or rejected as declared. It is a static lint, not a sandbox, not a capability-confinement proof and not admission: computed property access, for example, is not detected.
 
 ## Lifecycle
 

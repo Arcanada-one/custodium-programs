@@ -115,3 +115,57 @@ def test_a_listed_symlink_is_refused(repo, tmp_path_factory, capsys):
         {"path": "notes.md", "sha256": _digest(raw), "media_type": "text/markdown", "bytes": len(raw)}))
     assert validate.main(repo) == 1
     assert "notes.md is a symbolic link" in capsys.readouterr().out
+
+
+# ---------------------------------------------------------------- LIB-02 C69/C205: one schema policy
+VECTORS = json.loads((Path(__file__).parent / "schema_vectors.json").read_text())["vectors"]
+REFUSE = [v for v in VECTORS if v["verdict"] == "refuse"]
+
+
+@pytest.fixture
+def no_retrieval(monkeypatch):
+    import urllib.request
+    calls = []
+    monkeypatch.setattr(urllib.request, "urlopen", lambda *a, **k: calls.append(a) or 1 / 0)
+    yield calls
+    assert calls == []
+
+
+@pytest.mark.parametrize("v", VECTORS, ids=[v["name"] for v in VECTORS])
+def test_schema_policy_vectors(v, no_retrieval):
+    import schema_policy
+    problem = schema_policy.schema_problem(v["schema"])
+    assert (problem is None) == (v["verdict"] == "admit"), problem
+    if problem is None:
+        val = schema_policy.closed_validator(v["schema"])
+        assert all(val.is_valid(x) for x in v["valid"]) and not any(val.is_valid(x) for x in v["invalid"])
+
+
+def _embed(repo, name, fn):
+    """Change one packaged schema in place and re-pin its digest, so only the schema policy can fail."""
+    f = repo / PKG / name
+    s = json.loads(f.read_text())
+    fn(s)
+    f.write_text(json.dumps(s))
+    raw = f.read_bytes()
+    edit_manifest(repo, lambda m: [c.update(sha256=_digest(raw), bytes=len(raw))
+                                   for c in m["source_closure"] if c["path"] == name])
+
+
+@pytest.mark.parametrize("name", ["input.schema.json", "output.schema.json"])
+@pytest.mark.parametrize("v", REFUSE, ids=[v["name"] for v in REFUSE])
+def test_a_packaged_schema_outside_the_policy_is_refused(repo, capsys, no_retrieval, name, v):
+    def put(s):
+        s.setdefault("$defs", {})["probe"] = v["schema"]
+        s["properties"] = {**s.get("properties", {}), "probe": {"$ref": "#/$defs/probe"}}
+    _embed(repo, name, put)
+    assert validate.main(repo) == 1
+    out = capsys.readouterr().out
+    assert f"{name} " in out and ("does not resolve inside the schema" in out or "dialect" in out
+                                  or "not a valid JSON Schema 2020-12" in out)
+
+
+def test_a_supported_local_reference_is_admitted(repo, no_retrieval):
+    _embed(repo, "output.schema.json", lambda s: (s.setdefault("$defs", {}).update(n={"type": "integer"}),
+                                                  s.setdefault("properties", {}).update(probe={"$ref": "#/$defs/n"})))
+    assert validate.main(repo) == 0
