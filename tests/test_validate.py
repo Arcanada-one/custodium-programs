@@ -218,3 +218,14 @@ def test_strict_json_control_reformatted_schema_still_passes(repo):
     name = "input.schema.json"
     _raw_member(repo, name, json.dumps(json.loads((repo / PKG / name).read_text()), indent=4).encode())
     assert validate.main(repo) == 0
+
+
+# ---------------------------------------------------------------- LIB-02 C363: a boolean input schema
+@pytest.mark.parametrize("raw", [b"true\n", b"false\n"])
+def test_a_boolean_input_schema_gets_the_closed_object_diagnostic(repo, capsys, no_retrieval, raw):
+    """true and false are valid JSON Schemas that pass the shared policy; they must reach the normal input-schema
+    diagnostic (exit 1), not an AttributeError. The output schema has no such rule and is not touched."""
+    _raw_member(repo, "input.schema.json", raw)
+    assert validate.main(repo) == 1
+    out = capsys.readouterr().out
+    assert "the input schema must be an object with additionalProperties=false" in out

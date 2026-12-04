@@ -92,7 +92,10 @@ def check_package(root: Path, manifest_path: Path, package_schema: dict) -> list
             errs.append(f"{pkg}: {m[key]} {problem}")
         else:
             schemas[key] = s
-    if "input_schema" in schemas and (schemas["input_schema"].get("type") != "object"
+    # A boolean schema (true/false) is valid JSON Schema and passes the shared policy, but it is not a closed
+    # object: test the shape before reading members from it (Talomnia-Brain C363).
+    if "input_schema" in schemas and (not isinstance(schemas["input_schema"], dict)
+                                      or schemas["input_schema"].get("type") != "object"
                                       or schemas["input_schema"].get("additionalProperties") is not False):
         errs.append(f"{pkg}: the input schema must be an object with additionalProperties=false")
     src = (pkg / m["entrypoint"]).read_text()
