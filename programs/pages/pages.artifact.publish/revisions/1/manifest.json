@@ -1,0 +1,74 @@
+{
+  "schema": "custodium.library-package/1",
+  "program_id": "pages.artifact.publish",
+  "revision": "1",
+  "semver": "0.1.0",
+  "title": "Publish static HTML/CSS artifact to Pages Arcana",
+  "purpose": "Create a private-by-default static HTML/CSS dashboard, report, infographic, or prototype on Pages Arcana and optionally enable a revocable unlisted link.",
+  "tags": [
+    "pages",
+    "publishing",
+    "artifacts",
+    "html",
+    "dashboards"
+  ],
+  "use_cases": [
+    "Publish an agent-generated dashboard",
+    "Share a revocable analytical report",
+    "Render an isolated static prototype"
+  ],
+  "runtime": {
+    "profile": "pure-step/1",
+    "abi": "step(input,state)"
+  },
+  "entrypoint": "step.js",
+  "source_closure": [
+    {
+      "path": "step.js",
+      "sha256": "eed4947f3d7ab9c0ce0017d1b38308b4ad71ef4bf53cd18cdb3795a9366401cd",
+      "media_type": "text/javascript",
+      "bytes": 1874
+    },
+    {
+      "path": "input.schema.json",
+      "sha256": "9438791d734a347f69b2652282bc189e482c94f3c8abfd101b63361889628152",
+      "media_type": "application/schema+json",
+      "bytes": 547
+    },
+    {
+      "path": "output.schema.json",
+      "sha256": "59fdeff15c4c91a3c0a8207eed99333a74e1025ed8f6958c15a922d32d523644",
+      "media_type": "application/schema+json",
+      "bytes": 414
+    }
+  ],
+  "input_schema": "input.schema.json",
+  "output_schema": "output.schema.json",
+  "dependencies": [
+    {
+      "kind": "operation",
+      "ref": "pages.create/1"
+    },
+    {
+      "kind": "operation",
+      "ref": "pages.share/1"
+    }
+  ],
+  "effects": {
+    "max_risk_class": "write_reversible",
+    "kinds": [
+      "write"
+    ]
+  },
+  "budgets": {
+    "max_calls": 4,
+    "wall_time_ms": 10000,
+    "memory_mib": 64,
+    "max_output_bytes": 65536
+  },
+  "provenance": {
+    "authoring_basis": "generated-reviewed",
+    "license": "MIT",
+    "derived_from": "https://github.com/Arcanada-one/pages-arcana"
+  }
+}

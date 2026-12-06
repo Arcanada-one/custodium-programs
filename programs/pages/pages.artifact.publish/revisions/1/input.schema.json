@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["title", "html"],
+  "properties": {
+    "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+    "archetype": { "type": "string", "enum": ["dashboard", "report", "infographic", "prototype", "custom"] },
+    "html": { "type": "string" },
+    "css": { "type": "string" },
+    "ttlDays": { "type": "integer", "minimum": 1, "maximum": 30 },
+    "shareUnlisted": { "type": "boolean", "default": false }
+  }
+}

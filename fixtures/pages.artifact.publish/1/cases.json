@@ -1,0 +1,50 @@
+{
+  "program": "pages.artifact.publish/1",
+  "note": "Synthetic parameter sets for Pages Arcana publishing via Custodium pure-step/1.",
+  "valid": [
+    {
+      "name": "private dashboard",
+      "input": {
+        "title": "Synthetic Ops Dashboard",
+        "archetype": "dashboard",
+        "html": "<pa-badge tone=\"success\">OK</pa-badge>",
+        "css": "body { margin: 0; }",
+        "ttlDays": 7,
+        "shareUnlisted": false
+      }
+    },
+    {
+      "name": "unlisted analytical report",
+      "input": {
+        "title": "Synthetic Report",
+        "archetype": "report",
+        "html": "<pa-callout tone=\"info\" title=\"Summary\">Data</pa-callout>",
+        "shareUnlisted": true
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "unknown extra field rejected",
+      "input": {
+        "title": "Bad",
+        "html": "<p>x</p>",
+        "url": "https://example.invalid/"
+      }
+    },
+    {
+      "name": "missing required html",
+      "input": {
+        "title": "Missing HTML"
+      }
+    },
+    {
+      "name": "ttlDays exceeds maximum bound",
+      "input": {
+        "title": "Too Long",
+        "html": "<p>x</p>",
+        "ttlDays": 365
+      }
+    }
+  ]
+}
