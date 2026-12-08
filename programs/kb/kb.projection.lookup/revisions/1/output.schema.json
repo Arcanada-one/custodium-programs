@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "status",
+    "records"
+  ],
+  "properties": {
+    "status": {
+      "type": "string",
+      "enum": [
+        "ok",
+        "stale_unavailable",
+        "denied",
+        "failed"
+      ]
+    },
+    "generation": {
+      "type": "string",
+      "maxLength": 128
+    },
+    "records": {
+      "type": "array",
+      "maxItems": 20,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "kind",
+          "revision",
+          "owner",
+          "visibility",
+          "admitted_for_execution"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "project",
+              "operation",
+              "program",
+              "reference"
+            ]
+          },
+          "revision": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "owner": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "visibility": {
+            "type": "string",
+            "enum": [
+              "public",
+              "workspace",
+              "scoped"
+            ]
+          },
+          "admitted_for_execution": {
+            "const": false
+          }
+        }
+      }
+    },
+    "reason": {
+      "type": "string",
+      "maxLength": 240
+    }
+  }
+}

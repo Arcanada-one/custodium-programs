@@ -1,0 +1,57 @@
+{
+  "program": "kb.projection.lookup/1",
+  "note": "Synthetic parameter sets for KB-01 authorized projection lookup via pure-step/1.",
+  "valid": [
+    {
+      "name": "workspace program projection lookup",
+      "input": {
+        "namespace": "arcanada.kb",
+        "query": "pages.artifact.publish",
+        "kind": "program",
+        "limit": 5,
+        "requireFreshGeneration": true
+      }
+    },
+    {
+      "name": "knowledge reference lookup with default freshness",
+      "input": {
+        "namespace": "knowledge-collective.refs",
+        "query": "custodium outcome resolver",
+        "kind": "reference"
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "unknown extra field rejected",
+      "input": {
+        "namespace": "arcanada.kb",
+        "query": "test",
+        "grantExecution": true
+      }
+    },
+    {
+      "name": "missing required query",
+      "input": {
+        "namespace": "arcanada.kb",
+        "kind": "project"
+      }
+    },
+    {
+      "name": "limit exceeds maximum bound",
+      "input": {
+        "namespace": "arcanada.kb",
+        "query": "all",
+        "limit": 50
+      }
+    },
+    {
+      "name": "unsupported kind enum value",
+      "input": {
+        "namespace": "arcanada.kb",
+        "query": "secret",
+        "kind": "credential"
+      }
+    }
+  ]
+}

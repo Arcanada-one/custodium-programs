@@ -1,0 +1,50 @@
+{
+  "program": "port.contributor.catalog/1",
+  "note": "Synthetic contributor parameter sets for PORT-01 equivalent-port reuse via pure-step/1.",
+  "valid": [
+    {
+      "name": "contributor alpha primary binding",
+      "input": {
+        "namespace": "contrib.alpha",
+        "providerBinding": "memory-store:alpha-v1",
+        "prefix": "docs/",
+        "limit": 10,
+        "allowEquivalentFallback": false
+      }
+    },
+    {
+      "name": "contributor beta distinct binding with admitted fallback opt-in",
+      "input": {
+        "namespace": "contrib.beta",
+        "providerBinding": "sqlite-store:beta-v2",
+        "limit": 25,
+        "allowEquivalentFallback": true
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "unknown extra field rejected",
+      "input": {
+        "namespace": "contrib.alpha",
+        "providerBinding": "memory-store:alpha-v1",
+        "dsn": "postgres://forbidden.invalid/db"
+      }
+    },
+    {
+      "name": "missing required providerBinding",
+      "input": {
+        "namespace": "contrib.alpha",
+        "prefix": "docs/"
+      }
+    },
+    {
+      "name": "limit exceeds maximum bound",
+      "input": {
+        "namespace": "contrib.alpha",
+        "providerBinding": "memory-store:alpha-v1",
+        "limit": 100
+      }
+    }
+  ]
+}

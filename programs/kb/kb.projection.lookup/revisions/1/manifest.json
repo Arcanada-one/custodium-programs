@@ -1,0 +1,70 @@
+{
+  "schema": "custodium.library-package/1",
+  "program_id": "kb.projection.lookup",
+  "revision": "1",
+  "semver": "0.1.0",
+  "title": "Authorized KB projection lookup (KB-01)",
+  "purpose": "Query authorized versioned KB projections by namespace and kind, filtering out revoked, archived, or incompatible entries while preserving explicit stale-unavailable handling and never conferring execution rights.",
+  "tags": [
+    "kb",
+    "projection",
+    "search",
+    "read-only",
+    "kb-01"
+  ],
+  "use_cases": [
+    "Look up versioned project or program projection records",
+    "Verify stale-unavailable fallback when index is behind",
+    "Exclude revoked or archived records from consumer reads"
+  ],
+  "runtime": {
+    "profile": "pure-step/1",
+    "abi": "step(input,state)"
+  },
+  "entrypoint": "step.js",
+  "source_closure": [
+    {
+      "path": "step.js",
+      "sha256": "3a5aa22658caa87c2fb50e1c55fd785209f7c12dbf7ca0a43039e52c5737760b",
+      "media_type": "text/javascript",
+      "bytes": 2484
+    },
+    {
+      "path": "input.schema.json",
+      "sha256": "0e111165a3938462ade4397f8c47010a97f80e263007df1bf9c95a29a4eb7173",
+      "media_type": "application/schema+json",
+      "bytes": 764
+    },
+    {
+      "path": "output.schema.json",
+      "sha256": "263d6a57cfae53aecd87075691f918ad58da09c9530d81dd7a6cc8e15ad98501",
+      "media_type": "application/schema+json",
+      "bytes": 1662
+    }
+  ],
+  "input_schema": "input.schema.json",
+  "output_schema": "output.schema.json",
+  "dependencies": [
+    {
+      "kind": "interface",
+      "ref": "kb.projection.search/1"
+    }
+  ],
+  "effects": {
+    "max_risk_class": "read",
+    "kinds": [
+      "read"
+    ]
+  },
+  "budgets": {
+    "max_calls": 2,
+    "wall_time_ms": 5000,
+    "memory_mib": 32,
+    "max_output_bytes": 65536
+  },
+  "provenance": {
+    "authoring_basis": "generated-reviewed",
+    "license": "MIT",
+    "derived_from": "https://github.com/Arcanada-one/custodium-arcana"
+  }
+}
