@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "status",
+    "namespace",
+    "providerBinding",
+    "items",
+    "usedEquivalentRoute"
+  ],
+  "properties": {
+    "status": {
+      "type": "string",
+      "enum": [
+        "ok",
+        "unavailable",
+        "denied",
+        "failed"
+      ]
+    },
+    "namespace": {
+      "type": "string",
+      "maxLength": 64
+    },
+    "providerBinding": {
+      "type": "string",
+      "maxLength": 80
+    },
+    "principal": {
+      "type": "string",
+      "maxLength": 128
+    },
+    "items": {
+      "type": "array",
+      "maxItems": 50,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "label"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        }
+      }
+    },
+    "usedEquivalentRoute": {
+      "type": "boolean"
+    },
+    "reason": {
+      "type": "string",
+      "maxLength": 240
+    }
+  }
+}

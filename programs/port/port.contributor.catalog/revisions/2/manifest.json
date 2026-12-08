@@ -1,0 +1,74 @@
+{
+  "schema": "custodium.library-package/1",
+  "program_id": "port.contributor.catalog",
+  "revision": "2",
+  "semver": "0.2.0",
+  "title": "Portable contributor catalog fixture (PORT-01)",
+  "purpose": "Exercise equivalent identity and provider ports across distinct contributor namespaces and bindings without private Arcanada infrastructure, stopping cleanly on unavailable, incompatible, or revoked providers.",
+  "tags": [
+    "port",
+    "portable",
+    "contributor",
+    "fixture",
+    "port-01"
+  ],
+  "use_cases": [
+    "Verify independent contributor bootstrap with separate namespace",
+    "Reuse immutable program across two distinct provider bindings",
+    "Verify fail-closed behavior on unavailable or revoked providers"
+  ],
+  "runtime": {
+    "profile": "pure-step/1",
+    "abi": "step(input,state)"
+  },
+  "entrypoint": "step.js",
+  "source_closure": [
+    {
+      "path": "step.js",
+      "sha256": "e4c4b4538b93dd17a3581069152c258446e289f737cc1395511b80b3d2408c8b",
+      "media_type": "text/javascript",
+      "bytes": 5315
+    },
+    {
+      "path": "input.schema.json",
+      "sha256": "8699a42675a53246f8ca44d735864b7dbeebd8eaaa56589c184e6ef9b1bcaf2a",
+      "media_type": "application/schema+json",
+      "bytes": 756
+    },
+    {
+      "path": "output.schema.json",
+      "sha256": "33c5a9b6cc8830e1c1885ff708609ca1726a0412906a03aa9b1fd9fcb52075c8",
+      "media_type": "application/schema+json",
+      "bytes": 1245
+    }
+  ],
+  "input_schema": "input.schema.json",
+  "output_schema": "output.schema.json",
+  "dependencies": [
+    {
+      "kind": "interface",
+      "ref": "port.identity.whoami/1"
+    },
+    {
+      "kind": "interface",
+      "ref": "port.provider.list/1"
+    }
+  ],
+  "effects": {
+    "max_risk_class": "read",
+    "kinds": [
+      "read"
+    ]
+  },
+  "budgets": {
+    "max_calls": 4,
+    "wall_time_ms": 5000,
+    "memory_mib": 32,
+    "max_output_bytes": 65536
+  },
+  "provenance": {
+    "authoring_basis": "generated-reviewed",
+    "license": "MIT",
+    "derived_from": "https://github.com/Arcanada-one/custodium-arcana"
+  }
+}
