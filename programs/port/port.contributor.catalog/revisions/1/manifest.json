@@ -25,9 +25,9 @@
   "source_closure": [
     {
       "path": "step.js",
-      "sha256": "9e60b59c43039401f675b99922a3cbb7b497c8e6819145dc00b6c9f7d1cf525e",
+      "sha256": "40d9e7dfc945479e00efa36e54a053812ce61c61ff2b8156bd772dacbf100a5e",
       "media_type": "text/javascript",
-      "bytes": 3505
+      "bytes": 4513
     },
     {
       "path": "input.schema.json",

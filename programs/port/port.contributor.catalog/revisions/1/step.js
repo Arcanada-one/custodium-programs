@@ -1,49 +1,56 @@
-/**
- * Custodium pure-step/1 program: port.contributor.catalog
- * Portable contributor fixture exercising identity + provider ports (PORT-01).
- * No private Arcanada infrastructure or credentials; refuses unauthorized fallback.
- */
-export function step(input, state) {
-  const phase = state && state.phase ? state.phase : "init";
-  const limit = input.limit || 20;
+// Custodium pure-step/1 program: port.contributor.catalog (QuickJS host ABI)
+// Portable contributor fixture exercising identity + provider ports (PORT-01).
+// No private Arcanada infrastructure or credentials; fails closed on malformed/revoked/unavailable responses.
+function isFlagSet(val) {
+  return val !== undefined && val !== null && val !== false;
+}
 
-  if (phase === "init") {
+function step(input, state) {
+  var limit = input.limit || 20;
+
+  if (!state || state.round === 0) {
     return {
-      kind: "call",
-      memo: { phase: "identified", limit: limit },
       calls: [
         {
-          id: "whoami",
-          ref: "port.identity.whoami/1",
-          input: { namespace: input.namespace }
+          interface: "port.identity.whoami/1",
+          args: { namespace: input.namespace }
         }
-      ]
+      ],
+      memo: { phase: "identified", limit: limit }
     };
   }
 
-  if (phase === "identified") {
-    const idRes = state.results && state.results.whoami;
-    if (!idRes || idRes.denied === true || idRes.revoked === true || !idRes.principal) {
+  if (state.round === 1) {
+    var idRes = state.results && Array.isArray(state.results) ? state.results[0] : null;
+    if (!idRes || typeof idRes !== "object" || Array.isArray(idRes)) {
       return {
-        kind: "done",
-        output: {
+        result: {
+          status: "failed",
+          namespace: input.namespace,
+          providerBinding: input.providerBinding,
+          items: [],
+          usedEquivalentRoute: false,
+          reason: "malformed identity port result"
+        }
+      };
+    }
+    if (isFlagSet(idRes.denied) || isFlagSet(idRes.revoked) || typeof idRes.principal !== "string" || !idRes.principal) {
+      return {
+        result: {
           status: "denied",
           namespace: input.namespace,
           providerBinding: input.providerBinding,
           items: [],
           usedEquivalentRoute: false,
-          reason: (idRes && idRes.reason) || "identity port denied or revoked"
+          reason: String(idRes.reason || "identity port denied or revoked")
         }
       };
     }
     return {
-      kind: "call",
-      memo: { phase: "listed", principal: String(idRes.principal), limit: limit },
       calls: [
         {
-          id: "list_items",
-          ref: "port.provider.list/1",
-          input: {
+          interface: "port.provider.list/1",
+          args: {
             namespace: input.namespace,
             providerBinding: input.providerBinding,
             prefix: input.prefix || "",
@@ -51,71 +58,93 @@ export function step(input, state) {
             allowEquivalentFallback: input.allowEquivalentFallback === true
           }
         }
-      ]
+      ],
+      memo: { phase: "listed", principal: idRes.principal, limit: limit }
     };
   }
 
-  if (phase === "listed") {
-    const principal = (state.memo && state.memo.principal) || "";
-    const res = state.results && state.results.list_items;
-    if (!res || res.unavailable === true || res.incompatible === true) {
-      return {
-        kind: "done",
-        output: {
-          status: "unavailable",
-          namespace: input.namespace,
-          providerBinding: input.providerBinding,
-          principal: principal,
-          items: [],
-          usedEquivalentRoute: false,
-          reason: (res && res.reason) || "provider unavailable or incompatible"
-        }
-      };
-    }
-    if (res.denied === true || res.revoked === true) {
-      return {
-        kind: "done",
-        output: {
-          status: "denied",
-          namespace: input.namespace,
-          providerBinding: input.providerBinding,
-          principal: principal,
-          items: [],
-          usedEquivalentRoute: false,
-          reason: res.reason || "provider binding denied or revoked"
-        }
-      };
-    }
-    const rawItems = Array.isArray(res.items) ? res.items : [];
-    const items = [];
-    for (let i = 0; i < rawItems.length && items.length < limit; i++) {
-      const it = rawItems[i];
-      if (it && it.id && it.label) {
-        items.push({ id: String(it.id), label: String(it.label) });
-      }
-    }
+  var principal = state.memo && typeof state.memo.principal === "string" ? state.memo.principal : "";
+  var res = state.results && Array.isArray(state.results) ? state.results[0] : null;
+  if (!res || typeof res !== "object" || Array.isArray(res)) {
     return {
-      kind: "done",
-      output: {
-        status: "ok",
+      result: {
+        status: "failed",
         namespace: input.namespace,
         providerBinding: input.providerBinding,
         principal: principal,
-        items: items,
-        usedEquivalentRoute: res.usedEquivalentRoute === true
+        items: [],
+        usedEquivalentRoute: false,
+        reason: "malformed provider port result"
+      }
+    };
+  }
+  if (isFlagSet(res.unavailable) || isFlagSet(res.incompatible)) {
+    return {
+      result: {
+        status: "unavailable",
+        namespace: input.namespace,
+        providerBinding: input.providerBinding,
+        principal: principal,
+        items: [],
+        usedEquivalentRoute: false,
+        reason: String(res.reason || "provider unavailable or incompatible")
+      }
+    };
+  }
+  if (isFlagSet(res.denied) || isFlagSet(res.revoked)) {
+    return {
+      result: {
+        status: "denied",
+        namespace: input.namespace,
+        providerBinding: input.providerBinding,
+        principal: principal,
+        items: [],
+        usedEquivalentRoute: false,
+        reason: String(res.reason || "provider binding denied or revoked")
+      }
+    };
+  }
+  if (!Array.isArray(res.items)) {
+    return {
+      result: {
+        status: "failed",
+        namespace: input.namespace,
+        providerBinding: input.providerBinding,
+        principal: principal,
+        items: [],
+        usedEquivalentRoute: false,
+        reason: "malformed provider items"
       }
     };
   }
 
+  var items = [];
+  for (var i = 0; i < res.items.length && items.length < limit; i++) {
+    var it = res.items[i];
+    if (!it || typeof it !== "object" || typeof it.id !== "string" || !it.id || typeof it.label !== "string" || !it.label) {
+      return {
+        result: {
+          status: "failed",
+          namespace: input.namespace,
+          providerBinding: input.providerBinding,
+          principal: principal,
+          items: [],
+          usedEquivalentRoute: false,
+          reason: "malformed provider item entry"
+        }
+      };
+    }
+    items.push({ id: it.id, label: it.label });
+  }
+
   return {
-    kind: "done",
-    output: {
-      status: "failed",
+    result: {
+      status: "ok",
       namespace: input.namespace,
       providerBinding: input.providerBinding,
-      items: [],
-      usedEquivalentRoute: false,
-      reason: "unknown phase"
+      principal: principal,
+      items: items,
+      usedEquivalentRoute: res.usedEquivalentRoute === true
     }
   };
 }
