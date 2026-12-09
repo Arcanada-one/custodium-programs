@@ -525,7 +525,10 @@ def test_data_r1_executes_through_custodium_gateway_and_sql_read_adapter(tmp_pat
         },
     )["result"]
     assert r1["status"] == "ok"
-    assert [row["order_id"] for row in r1["rows"]] == ["ord-a-01", "ord-a-02"]
+    assert r1["rows"] == [
+        {"order_id": "ord-a-01", "status": "open", "amount_cents": 1500},
+        {"order_id": "ord-a-02", "status": "open", "amount_cents": 3200},
+    ]
 
     r2 = gw.execute(
         alpha,
