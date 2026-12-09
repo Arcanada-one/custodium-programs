@@ -1,0 +1,86 @@
+{
+  "schema": "custodium.library-package/1",
+  "program_id": "port.contributor.catalog",
+  "revision": "3",
+  "semver": "0.3.0",
+  "title": "Portable 5-port contributor suite (PORT-01)",
+  "purpose": "Exercise all five equivalent contributor ports (identity, search, knowledge, deterministic synthetic model with zero paid calls, and provider) across distinct project/provider bindings with no private Arcanada infrastructure, failing closed on denial, staleness, or unadmitted fallback.",
+  "tags": [
+    "port",
+    "portable",
+    "contributor",
+    "five-port",
+    "port-01"
+  ],
+  "use_cases": [
+    "Qualify equivalent identity, search, knowledge, model, and provider ports (PORT-01-2)",
+    "Reuse immutable program across distinct project and provider bindings (PORT-01-3)",
+    "Fail closed on unavailable, revoked, or unadmitted equivalent routes (PORT-01-4)"
+  ],
+  "runtime": {
+    "profile": "pure-step/1",
+    "abi": "step(input,state)"
+  },
+  "entrypoint": "step.js",
+  "source_closure": [
+    {
+      "path": "step.js",
+      "sha256": "261fafa0541f2838fa6bd22609feb062d949c531da2174c7a714f9f582d801ea",
+      "media_type": "text/javascript",
+      "bytes": 14419
+    },
+    {
+      "path": "input.schema.json",
+      "sha256": "5758ddcea778666faae0e7d383be6a6558c396e3cd1b59bacec5f5e07c26baba",
+      "media_type": "application/schema+json",
+      "bytes": 1272
+    },
+    {
+      "path": "output.schema.json",
+      "sha256": "aabd2639c998a9577bcb9704d24deabed657e3cb3cd824b25cf656d0f90817cf",
+      "media_type": "application/schema+json",
+      "bytes": 3576
+    }
+  ],
+  "input_schema": "input.schema.json",
+  "output_schema": "output.schema.json",
+  "dependencies": [
+    {
+      "kind": "interface",
+      "ref": "port.identity.whoami/1"
+    },
+    {
+      "kind": "interface",
+      "ref": "port.search.query/1"
+    },
+    {
+      "kind": "interface",
+      "ref": "port.knowledge.lookup/1"
+    },
+    {
+      "kind": "interface",
+      "ref": "port.model.classify/1"
+    },
+    {
+      "kind": "interface",
+      "ref": "port.provider.list/1"
+    }
+  ],
+  "effects": {
+    "max_risk_class": "read",
+    "kinds": [
+      "read"
+    ]
+  },
+  "budgets": {
+    "max_calls": 8,
+    "wall_time_ms": 5000,
+    "memory_mib": 32,
+    "max_output_bytes": 65536
+  },
+  "provenance": {
+    "authoring_basis": "generated-reviewed",
+    "license": "MIT",
+    "derived_from": "https://github.com/Arcanada-one/custodium-arcana"
+  }
+}

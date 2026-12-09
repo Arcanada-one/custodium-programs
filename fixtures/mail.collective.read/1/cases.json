@@ -1,0 +1,102 @@
+{
+  "program": "mail.collective.read/1",
+  "note": "Synthetic Collective mailbox read parameter sets for MAIL-01-1/4 (C57 contract).",
+  "valid": [
+    {
+      "name": "list general history with strict positive limit and before_id",
+      "input": {
+        "project_id": "collective-mailbox",
+        "operation": "list",
+        "channel": "general",
+        "limit": 10,
+        "before_id": 50
+      }
+    },
+    {
+      "name": "unread peek bounded to 2 messages on general channel",
+      "input": {
+        "project_id": "collective-mailbox",
+        "operation": "unread_peek",
+        "channel": "general",
+        "limit": 2
+      }
+    },
+    {
+      "name": "get single message by positive integer id",
+      "input": {
+        "project_id": "collective-mailbox",
+        "operation": "get",
+        "message_id": 9
+      }
+    },
+    {
+      "name": "get thread by positive integer id",
+      "input": {
+        "project_id": "collective-mailbox",
+        "operation": "thread",
+        "thread_id": 4
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "caller-supplied peek override rejected",
+      "input": {
+        "project_id": "collective-mailbox",
+        "operation": "unread_peek",
+        "limit": 5,
+        "peek": false
+      }
+    },
+    {
+      "name": "caller-supplied agent impersonation field rejected",
+      "input": {
+        "project_id": "collective-mailbox",
+        "operation": "list",
+        "channel": "general",
+        "limit": 5,
+        "agent": "alpha"
+      }
+    },
+    {
+      "name": "limit zero rejected instead of silent default coercion",
+      "input": {
+        "project_id": "collective-mailbox",
+        "operation": "list",
+        "channel": "general",
+        "limit": 0
+      }
+    },
+    {
+      "name": "limit above 100 rejected",
+      "input": {
+        "project_id": "collective-mailbox",
+        "operation": "unread_peek",
+        "limit": 101
+      }
+    },
+    {
+      "name": "before_id forbidden on unread_peek (no invented unread pagination)",
+      "input": {
+        "project_id": "collective-mailbox",
+        "operation": "unread_peek",
+        "limit": 10,
+        "before_id": 5
+      }
+    },
+    {
+      "name": "get missing required message_id",
+      "input": {
+        "project_id": "collective-mailbox",
+        "operation": "get"
+      }
+    },
+    {
+      "name": "thread missing required thread_id",
+      "input": {
+        "project_id": "collective-mailbox",
+        "operation": "thread"
+      }
+    }
+  ]
+}

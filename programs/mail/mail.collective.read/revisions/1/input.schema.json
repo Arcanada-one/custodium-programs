@@ -1,0 +1,183 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "project_id",
+    "operation"
+  ],
+  "properties": {
+    "project_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$"
+    },
+    "operation": {
+      "type": "string",
+      "enum": [
+        "list",
+        "unread_peek",
+        "get",
+        "thread"
+      ]
+    },
+    "channel": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$"
+    },
+    "limit": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100,
+      "default": 20
+    },
+    "before_id": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "message_id": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "thread_id": {
+      "type": "integer",
+      "minimum": 1
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "operation": {
+            "const": "list"
+          }
+        }
+      },
+      "then": {
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "message_id"
+              ]
+            },
+            {
+              "required": [
+                "thread_id"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "operation": {
+            "const": "unread_peek"
+          }
+        }
+      },
+      "then": {
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "before_id"
+              ]
+            },
+            {
+              "required": [
+                "message_id"
+              ]
+            },
+            {
+              "required": [
+                "thread_id"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "operation": {
+            "const": "get"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "message_id"
+        ],
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "channel"
+              ]
+            },
+            {
+              "required": [
+                "limit"
+              ]
+            },
+            {
+              "required": [
+                "before_id"
+              ]
+            },
+            {
+              "required": [
+                "thread_id"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "operation": {
+            "const": "thread"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "thread_id"
+        ],
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "channel"
+              ]
+            },
+            {
+              "required": [
+                "limit"
+              ]
+            },
+            {
+              "required": [
+                "before_id"
+              ]
+            },
+            {
+              "required": [
+                "message_id"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

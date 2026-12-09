@@ -1,0 +1,179 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "status",
+    "project_id",
+    "namespace",
+    "providerBinding",
+    "modelBinding",
+    "portsExercised",
+    "items",
+    "usedEquivalentRoute"
+  ],
+  "properties": {
+    "status": {
+      "type": "string",
+      "enum": [
+        "ok",
+        "unavailable",
+        "denied",
+        "failed"
+      ]
+    },
+    "project_id": {
+      "type": "string",
+      "maxLength": 64
+    },
+    "namespace": {
+      "type": "string",
+      "maxLength": 64
+    },
+    "providerBinding": {
+      "type": "string",
+      "maxLength": 80
+    },
+    "modelBinding": {
+      "type": "string",
+      "maxLength": 80
+    },
+    "principal": {
+      "type": "string",
+      "maxLength": 128
+    },
+    "portsExercised": {
+      "type": "array",
+      "maxItems": 5,
+      "items": {
+        "type": "string",
+        "enum": [
+          "identity",
+          "search",
+          "knowledge",
+          "model",
+          "provider"
+        ]
+      }
+    },
+    "searchGeneration": {
+      "type": "string",
+      "maxLength": 128
+    },
+    "knowledgeGeneration": {
+      "type": "string",
+      "maxLength": 128
+    },
+    "knowledgeRecords": {
+      "type": "array",
+      "maxItems": 50,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "revision",
+          "owner",
+          "admittedForExecution"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "revision": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "owner": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "admittedForExecution": {
+            "const": false
+          }
+        }
+      }
+    },
+    "modelSummary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "modelBinding",
+        "label",
+        "calls",
+        "paidCalls",
+        "deterministic"
+      ],
+      "properties": {
+        "modelBinding": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "selectedId": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 160
+        },
+        "calls": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1
+        },
+        "paidCalls": {
+          "const": 0
+        },
+        "deterministic": {
+          "const": true
+        }
+      }
+    },
+    "items": {
+      "type": "array",
+      "maxItems": 50,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "label"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        }
+      }
+    },
+    "usedEquivalentRoute": {
+      "type": "boolean"
+    },
+    "equivalentBinding": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+    },
+    "reason": {
+      "type": "string",
+      "maxLength": 240
+    }
+  }
+}

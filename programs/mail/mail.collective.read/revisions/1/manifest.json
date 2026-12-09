@@ -1,0 +1,82 @@
+{
+  "schema": "custodium.library-package/1",
+  "program_id": "mail.collective.read",
+  "revision": "1",
+  "semver": "0.1.0",
+  "title": "Collective mailbox bounded non-mutating read (MAIL-01)",
+  "purpose": "Bounded read-only list, unread peek, message get, and thread lookup over Collective agent-mailbox without implicit mark-read, caller identity impersonation, or fabricated unread pagination.",
+  "tags": [
+    "mail",
+    "mailbox",
+    "collective",
+    "read-only",
+    "mail-01"
+  ],
+  "use_cases": [
+    "List bounded channel history with ascending order and nextBeforeId continuation",
+    "Peek unread messages without advancing read cursors (host fixed_query peek=true)",
+    "Fetch a single message or visibility-filtered thread by positive integer id"
+  ],
+  "runtime": {
+    "profile": "pure-step/1",
+    "abi": "step(input,state)"
+  },
+  "entrypoint": "step.js",
+  "source_closure": [
+    {
+      "path": "step.js",
+      "sha256": "7a816ef300e3e8b6d57ab60fae072d9cc6e5baaba1b8002ce85847e57203629c",
+      "media_type": "text/javascript",
+      "bytes": 8777
+    },
+    {
+      "path": "input.schema.json",
+      "sha256": "c540cb2a1f2eeafcd182f2e408da37673cbde2da0eccb11d5a3abc36a45c7843",
+      "media_type": "application/schema+json",
+      "bytes": 3254
+    },
+    {
+      "path": "output.schema.json",
+      "sha256": "dcd074cb72b92e77c3d8b675598967498d40758522fc13ed47d3f7b8319f16ca",
+      "media_type": "application/schema+json",
+      "bytes": 3578
+    }
+  ],
+  "input_schema": "input.schema.json",
+  "output_schema": "output.schema.json",
+  "dependencies": [
+    {
+      "kind": "interface",
+      "ref": "mail.collective.messages.list/1"
+    },
+    {
+      "kind": "interface",
+      "ref": "mail.collective.messages.unread_peek/1"
+    },
+    {
+      "kind": "interface",
+      "ref": "mail.collective.messages.get/1"
+    },
+    {
+      "kind": "interface",
+      "ref": "mail.collective.threads.get/1"
+    }
+  ],
+  "effects": {
+    "max_risk_class": "read",
+    "kinds": [
+      "read"
+    ]
+  },
+  "budgets": {
+    "max_calls": 2,
+    "wall_time_ms": 5000,
+    "memory_mib": 32,
+    "max_output_bytes": 131072
+  },
+  "provenance": {
+    "authoring_basis": "generated-reviewed",
+    "license": "MIT",
+    "derived_from": "https://github.com/Arcanada-one/custodium-arcana"
+  }
+}

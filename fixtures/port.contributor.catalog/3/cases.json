@@ -1,0 +1,85 @@
+{
+  "program": "port.contributor.catalog/3",
+  "note": "Synthetic 5-port contributor parameter sets for PORT-01-2/3/4 reuse via pure-step/1.",
+  "valid": [
+    {
+      "name": "contributor alpha primary 5-port binding",
+      "input": {
+        "project_id": "contrib-alpha",
+        "namespace": "contrib.alpha",
+        "providerBinding": "memory-store:alpha-v1",
+        "modelBinding": "synthetic-classifier:alpha-v1",
+        "query": "catalog docs",
+        "prefix": "docs/",
+        "limit": 10,
+        "allowEquivalentFallback": false,
+        "requireFreshKnowledge": true
+      }
+    },
+    {
+      "name": "contributor beta distinct binding with admitted equivalent fallback opt-in",
+      "input": {
+        "project_id": "contrib-beta",
+        "namespace": "contrib.beta",
+        "providerBinding": "sqlite-store:beta-v2",
+        "modelBinding": "synthetic-classifier:beta-v1",
+        "query": "catalog notes",
+        "limit": 25,
+        "allowEquivalentFallback": true
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "unknown credential or dsn parameter rejected",
+      "input": {
+        "project_id": "contrib-alpha",
+        "namespace": "contrib.alpha",
+        "providerBinding": "memory-store:alpha-v1",
+        "modelBinding": "synthetic-classifier:alpha-v1",
+        "query": "docs",
+        "dsn": "postgres://forbidden.invalid/db"
+      }
+    },
+    {
+      "name": "missing required project_id",
+      "input": {
+        "namespace": "contrib.alpha",
+        "providerBinding": "memory-store:alpha-v1",
+        "modelBinding": "synthetic-classifier:alpha-v1",
+        "query": "docs"
+      }
+    },
+    {
+      "name": "missing required modelBinding",
+      "input": {
+        "project_id": "contrib-alpha",
+        "namespace": "contrib.alpha",
+        "providerBinding": "memory-store:alpha-v1",
+        "query": "docs"
+      }
+    },
+    {
+      "name": "limit zero rejected",
+      "input": {
+        "project_id": "contrib-alpha",
+        "namespace": "contrib.alpha",
+        "providerBinding": "memory-store:alpha-v1",
+        "modelBinding": "synthetic-classifier:alpha-v1",
+        "query": "docs",
+        "limit": 0
+      }
+    },
+    {
+      "name": "limit exceeds maximum bound",
+      "input": {
+        "project_id": "contrib-alpha",
+        "namespace": "contrib.alpha",
+        "providerBinding": "memory-store:alpha-v1",
+        "modelBinding": "synthetic-classifier:alpha-v1",
+        "query": "docs",
+        "limit": 51
+      }
+    }
+  ]
+}
