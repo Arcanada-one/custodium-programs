@@ -1,0 +1,71 @@
+{
+  "program": "kb.projection.lookup/2",
+  "note": "Synthetic parameter sets for KB-01 authorized projection lookup with explicit project_id via pure-step/1.",
+  "valid": [
+    {
+      "name": "workspace program projection lookup with project_id",
+      "input": {
+        "project_id": "kb-search",
+        "namespace": "workspace.kb",
+        "query": "port.contributor.catalog",
+        "kind": "program",
+        "limit": 5,
+        "requireFreshGeneration": true
+      }
+    },
+    {
+      "name": "knowledge reference lookup with default freshness",
+      "input": {
+        "project_id": "kb-search",
+        "namespace": "contrib.refs",
+        "query": "outcome resolver blueprint",
+        "kind": "reference"
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "missing required project_id rejected",
+      "input": {
+        "namespace": "workspace.kb",
+        "query": "port.contributor.catalog",
+        "kind": "program"
+      }
+    },
+    {
+      "name": "unknown extra field rejected",
+      "input": {
+        "project_id": "kb-search",
+        "namespace": "workspace.kb",
+        "query": "test",
+        "grantExecution": true
+      }
+    },
+    {
+      "name": "missing required query rejected",
+      "input": {
+        "project_id": "kb-search",
+        "namespace": "workspace.kb",
+        "kind": "project"
+      }
+    },
+    {
+      "name": "limit exceeds maximum bound",
+      "input": {
+        "project_id": "kb-search",
+        "namespace": "workspace.kb",
+        "query": "all",
+        "limit": 21
+      }
+    },
+    {
+      "name": "unsupported kind enum value rejected",
+      "input": {
+        "project_id": "kb-search",
+        "namespace": "workspace.kb",
+        "query": "secret",
+        "kind": "credential"
+      }
+    }
+  ]
+}

@@ -1,0 +1,70 @@
+{
+  "schema": "custodium.library-package/1",
+  "program_id": "kb.projection.lookup",
+  "revision": "2",
+  "semver": "0.2.0",
+  "title": "Authorized KB projection lookup with project binding (KB-01)",
+  "purpose": "Query authorized versioned KB projections by project_id, namespace, and kind for served Gateway.execute dispatch, filtering out revoked, archived, or incompatible entries while preserving explicit stale-unavailable handling and never conferring execution rights.",
+  "tags": [
+    "kb",
+    "projection",
+    "search",
+    "read-only",
+    "kb-01"
+  ],
+  "use_cases": [
+    "Look up versioned project, operation, program, or knowledge reference projections via Gateway.execute",
+    "Verify stale-unavailable fallback when projection index is behind or unavailable",
+    "Exclude revoked, archived, or incompatible records from consumer reads"
+  ],
+  "runtime": {
+    "profile": "pure-step/1",
+    "abi": "step(input,state)"
+  },
+  "entrypoint": "step.js",
+  "source_closure": [
+    {
+      "path": "step.js",
+      "sha256": "b71752f07f82315dff82273164cd0bfdd07d04e8479ea90284f574d4662b2619",
+      "media_type": "text/javascript",
+      "bytes": 4291
+    },
+    {
+      "path": "input.schema.json",
+      "sha256": "cb3a97e204016237d2fc410af320fee695e3ef2e97a257c195943929441f7027",
+      "media_type": "application/schema+json",
+      "bytes": 925
+    },
+    {
+      "path": "output.schema.json",
+      "sha256": "b5271b3036f8c20f177f1ae916cd2497ed6944956bb76b893b18a968ffee2df9",
+      "media_type": "application/schema+json",
+      "bytes": 1775
+    }
+  ],
+  "input_schema": "input.schema.json",
+  "output_schema": "output.schema.json",
+  "dependencies": [
+    {
+      "kind": "interface",
+      "ref": "kb.projection.search/1"
+    }
+  ],
+  "effects": {
+    "max_risk_class": "read",
+    "kinds": [
+      "read"
+    ]
+  },
+  "budgets": {
+    "max_calls": 2,
+    "wall_time_ms": 5000,
+    "memory_mib": 32,
+    "max_output_bytes": 65536
+  },
+  "provenance": {
+    "authoring_basis": "generated-reviewed",
+    "license": "MIT",
+    "derived_from": "https://github.com/Arcanada-one/custodium-arcana"
+  }
+}
