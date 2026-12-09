@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "data.records.query/1 input",
+  "description": "Typed arguments for a named allowlisted read-only SQL SELECT or bounded JOIN.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["project_id", "mode", "query_name"],
+  "not": {
+    "required": ["offset", "cursor"]
+  },
+  "properties": {
+    "project_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[a-z0-9][a-z0-9._-]{0,127}$",
+      "description": "Admitted Custodium project exposing db.records.select/1 and db.records.join/1."
+    },
+    "mode": {
+      "type": "string",
+      "enum": ["select", "join"],
+      "description": "Whether to invoke the registered named select or bounded join interface."
+    },
+    "query_name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[a-z][a-z0-9_.-]{0,63}$",
+      "description": "Allowlisted registered query identifier."
+    },
+    "params": {
+      "type": "object",
+      "maxProperties": 32,
+      "propertyNames": {
+        "pattern": "^[a-z][a-z0-9_]{0,63}$"
+      },
+      "additionalProperties": {
+        "type": ["string", "integer", "number", "boolean", "null"]
+      },
+      "description": "Bound scalar query parameters. Forbidden SQL, DSN, identity, and internal keys are rejected."
+    },
+    "columns": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 64,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,63}$"
+      },
+      "description": "Optional allowlisted column projection subset."
+    },
+    "limit": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100,
+      "description": "Maximum rows requested for this page."
+    },
+    "offset": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Deterministic row offset (mutually exclusive with cursor)."
+    },
+    "cursor": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512,
+      "description": "Snapshot-bound opaque pagination cursor (mutually exclusive with offset)."
+    }
+  }
+}

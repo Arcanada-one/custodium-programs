@@ -1,0 +1,121 @@
+{
+  "program": "data.records.query/1",
+  "note": "Synthetic DATA-01 parameter sets for allowlisted named SQL SELECT and bounded LEFT JOIN.",
+  "valid": [
+    {
+      "name": "named select with bound scalar parameters and limit",
+      "input": {
+        "project_id": "commerce-sql",
+        "mode": "select",
+        "query_name": "list_orders",
+        "params": {
+          "status": "open",
+          "min_amount_cents": 1000
+        },
+        "limit": 10
+      }
+    },
+    {
+      "name": "named select with column subset and offset",
+      "input": {
+        "project_id": "commerce-sql",
+        "mode": "select",
+        "query_name": "list_orders",
+        "params": {
+          "status": "closed",
+          "min_amount_cents": 0
+        },
+        "columns": ["order_id", "amount_cents"],
+        "limit": 5,
+        "offset": 0
+      }
+    },
+    {
+      "name": "bounded left join with opaque snapshot cursor",
+      "input": {
+        "project_id": "commerce-sql",
+        "mode": "join",
+        "query_name": "orders_with_shipments",
+        "params": {
+          "status": "open"
+        },
+        "limit": 2,
+        "cursor": "eyJvIjoyLCJxIjoib3JkZXJzX3dpdGhfc2hpcG1lbnRzIiwicyI6InNuYXAtMSJ9"
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "caller-supplied raw sql top-level field rejected",
+      "input": {
+        "project_id": "commerce-sql",
+        "mode": "select",
+        "query_name": "list_orders",
+        "sql": "SELECT * FROM orders"
+      }
+    },
+    {
+      "name": "caller-supplied dsn top-level field rejected",
+      "input": {
+        "project_id": "commerce-sql",
+        "mode": "select",
+        "query_name": "list_orders",
+        "dsn": "sqlite:///tmp/other.db"
+      }
+    },
+    {
+      "name": "caller-supplied tenant_id top-level override rejected",
+      "input": {
+        "project_id": "commerce-sql",
+        "mode": "select",
+        "query_name": "list_orders",
+        "tenant_id": "tenant-beta"
+      }
+    },
+    {
+      "name": "internal double-underscore param name rejected by schema",
+      "input": {
+        "project_id": "commerce-sql",
+        "mode": "select",
+        "query_name": "list_orders",
+        "params": {
+          "__tenant_id": "tenant-beta"
+        }
+      }
+    },
+    {
+      "name": "offset and cursor specified together rejected",
+      "input": {
+        "project_id": "commerce-sql",
+        "mode": "join",
+        "query_name": "orders_with_shipments",
+        "offset": 0,
+        "cursor": "eyJvIjowLCJxIjoib3JkZXJzX3dpdGhfc2hpcG1lbnRzIiwicyI6InNuYXAtMSJ9"
+      }
+    },
+    {
+      "name": "limit zero rejected",
+      "input": {
+        "project_id": "commerce-sql",
+        "mode": "select",
+        "query_name": "list_orders",
+        "limit": 0
+      }
+    },
+    {
+      "name": "missing required project_id rejected",
+      "input": {
+        "mode": "select",
+        "query_name": "list_orders"
+      }
+    },
+    {
+      "name": "unsupported mode rejected",
+      "input": {
+        "project_id": "commerce-sql",
+        "mode": "delete",
+        "query_name": "list_orders"
+      }
+    }
+  ]
+}

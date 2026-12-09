@@ -1,0 +1,157 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "data.records.query/1 output",
+  "description": "Typed read-only query result preserving NULL cells, ordered multiplicity, pagination, snapshot, contract, and release receipt metadata.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "status",
+    "project_id",
+    "mode",
+    "query_name",
+    "rows",
+    "columns",
+    "pagination",
+    "snapshot",
+    "contract",
+    "release_receipt"
+  ],
+  "properties": {
+    "status": {
+      "type": "string",
+      "enum": ["ok", "denied", "unavailable", "invalid_arguments", "failed"]
+    },
+    "project_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "mode": {
+      "type": "string",
+      "enum": ["select", "join"]
+    },
+    "query_name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "rows": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "columns": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "pagination": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["limit", "offset", "returned_rows", "has_more", "next_offset", "next_cursor"],
+      "properties": {
+        "limit": {"type": "integer", "minimum": 1},
+        "offset": {"type": "integer", "minimum": 0},
+        "returned_rows": {"type": "integer", "minimum": 0},
+        "has_more": {"type": "boolean"},
+        "next_offset": {"type": ["integer", "null"]},
+        "next_cursor": {"type": ["string", "null"]}
+      }
+    },
+    "snapshot": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["source_id", "schema_version", "snapshot_id", "snapshot_digest", "read_only"],
+      "properties": {
+        "source_id": {"type": "string"},
+        "schema_version": {"type": "string"},
+        "snapshot_id": {"type": "string"},
+        "snapshot_digest": {"type": "string"},
+        "read_only": {"const": true},
+        "engine": {"type": "string"},
+        "sqlite_schema_version": {"type": ["integer", "null"]},
+        "sqlite_data_version": {"type": ["integer", "null"]},
+        "pg_isolation": {"type": "string"},
+        "pg_server_version_num": {"type": "string"}
+      }
+    },
+    "contract": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": [
+        "contract_schema",
+        "query_name",
+        "query_kind",
+        "query_contract_digest",
+        "source_id",
+        "source_contract_digest",
+        "allowed_columns",
+        "projected_columns",
+        "join_semantics",
+        "limits"
+      ],
+      "properties": {
+        "contract_schema": {"type": "string"},
+        "query_name": {"type": "string"},
+        "query_kind": {"enum": ["select", "join"]},
+        "query_contract_digest": {"type": "string"},
+        "source_id": {"type": "string"},
+        "source_contract_digest": {"type": "string"},
+        "allowed_columns": {"type": "array", "items": {"type": "string"}},
+        "projected_columns": {"type": "array", "items": {"type": "string"}},
+        "join_semantics": {"type": ["object", "null"]},
+        "limits": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["max_rows", "max_bytes", "max_time_ms", "max_join_cardinality"],
+          "properties": {
+            "max_rows": {"type": "integer", "minimum": 1},
+            "max_bytes": {"type": "integer", "minimum": 64},
+            "max_time_ms": {"type": "integer", "minimum": 1},
+            "max_join_cardinality": {"type": ["integer", "null"]}
+          }
+        }
+      }
+    },
+    "release_receipt": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": [
+        "receipt_schema",
+        "invocation_id",
+        "call_key",
+        "principal",
+        "tenant_scope_digest",
+        "query_name",
+        "query_contract_digest",
+        "source_contract_digest",
+        "snapshot_digest",
+        "result_digest",
+        "row_count",
+        "payload_bytes",
+        "read_only_enforced"
+      ],
+      "properties": {
+        "receipt_schema": {"type": "string"},
+        "invocation_id": {"type": "string"},
+        "call_key": {"type": "string"},
+        "principal": {"type": "string"},
+        "tenant_scope_digest": {"type": "string"},
+        "query_name": {"type": "string"},
+        "query_contract_digest": {"type": "string"},
+        "source_contract_digest": {"type": "string"},
+        "snapshot_digest": {"type": "string"},
+        "result_digest": {"type": "string"},
+        "row_count": {"type": "integer", "minimum": 0},
+        "payload_bytes": {"type": "integer", "minimum": 0},
+        "read_only_enforced": {"const": true}
+      }
+    },
+    "reason": {
+      "type": "string",
+      "maxLength": 240
+    }
+  }
+}
