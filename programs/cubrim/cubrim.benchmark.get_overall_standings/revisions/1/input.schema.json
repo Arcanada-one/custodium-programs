@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "cubrim.benchmark.get_overall_standings/1 input",
+  "description": "Optional row limit for the published Cubrim world-benchmark overall standings.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "limit": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 20,
+      "default": 10,
+      "description": "Maximum standings rows to return, best (lowest) aggregate ratio first."
+    }
+  }
+}

@@ -1,0 +1,89 @@
+{
+  "program": "cubrim.benchmark.get_overall_standings/1",
+  "note": "Synthetic parameter sets and a shape-identical synthetic upstream snapshot (key and type parity with the public world-benchmark document, trimmed to the projected fields). No live data.",
+  "valid": [
+    {
+      "name": "empty input uses default limit",
+      "input": {}
+    },
+    {
+      "name": "limit one",
+      "input": {
+        "limit": 1
+      }
+    },
+    {
+      "name": "limit at maximum",
+      "input": {
+        "limit": 20
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "limit zero",
+      "input": {
+        "limit": 0
+      }
+    },
+    {
+      "name": "limit above maximum",
+      "input": {
+        "limit": 21
+      }
+    },
+    {
+      "name": "limit not an integer",
+      "input": {
+        "limit": 2.5
+      }
+    },
+    {
+      "name": "limit as string",
+      "input": {
+        "limit": "5"
+      }
+    },
+    {
+      "name": "extra property",
+      "input": {
+        "limit": 5,
+        "url": "https://example.invalid"
+      }
+    }
+  ],
+  "upstream_snapshot": {
+    "task": "SYNTH-standings-fixture",
+    "generated": "2026-01-02",
+    "code_sha": "0123456789abcdef0123456789abcdef01234567+tag:v0.0.0+cli-sha256:abababababababababababababababababababababababababababababababab",
+    "corpora": [
+      "corpus-a",
+      "corpus-b",
+      "corpus-c"
+    ],
+    "archiver_order": [
+      "arc-alpha",
+      "arc-beta",
+      "arc-gamma",
+      "arc-delta",
+      "arc-epsilon",
+      "arc-zeta"
+    ],
+    "archivers": {
+      "arc-alpha": "synthetic release binary; long build note long build note long build note long build note long build note long build note long build note long build note long build note long build note long build note long build note long build note long build note long build note long build note long build note long build note long build note long build note ",
+      "arc-beta": "-level 1",
+      "arc-gamma": "-level 2",
+      "arc-delta": "-level 3",
+      "arc-epsilon": "-level 4",
+      "arc-zeta": "-level 5"
+    },
+    "aggregate_overall": {
+      "arc-alpha": 0.19,
+      "arc-beta": 0.33,
+      "arc-gamma": 0.24,
+      "arc-delta": 0.24,
+      "arc-epsilon": 0.27,
+      "arc-zeta": null
+    }
+  }
+}

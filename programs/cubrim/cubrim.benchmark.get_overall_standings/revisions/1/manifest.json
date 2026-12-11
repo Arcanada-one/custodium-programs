@@ -1,0 +1,69 @@
+{
+  "schema": "custodium.library-package/1",
+  "program_id": "cubrim.benchmark.get_overall_standings",
+  "revision": "1",
+  "semver": "0.1.0",
+  "title": "Cubrim world-benchmark overall standings (read-only)",
+  "purpose": "Rank the published Cubrim world-benchmark overall aggregate compression ratios from one projected snapshot, returning at most 20 rows and 4 KiB with an explicit complete flag, failing closed on any invalid upstream shape and never returning an empty success.",
+  "tags": [
+    "cubrim",
+    "benchmark",
+    "standings",
+    "read-only",
+    "public"
+  ],
+  "use_cases": [
+    "Show the dated published overall standings of benchmarked archivers with generated date and code_sha",
+    "Fail visibly when the public benchmark document is unavailable or malformed"
+  ],
+  "runtime": {
+    "profile": "pure-step/1",
+    "abi": "step(input,state)"
+  },
+  "entrypoint": "step.js",
+  "source_closure": [
+    {
+      "path": "step.js",
+      "sha256": "1eca30b2880750943b965e79f3b0382fd7d266b0a33fc90a1776eae60e1c2815",
+      "media_type": "text/javascript",
+      "bytes": 4901
+    },
+    {
+      "path": "input.schema.json",
+      "sha256": "c4c88d6c0d92800cb3e94253cfdda8ab4caf37d68859c9f8ef6da816d1ba7da5",
+      "media_type": "application/schema+json",
+      "bytes": 502
+    },
+    {
+      "path": "output.schema.json",
+      "sha256": "5f1c9c427c1fc87629a381602d31375c09d350fa5dcfb0af6d0adfb91b2b6b3f",
+      "media_type": "application/schema+json",
+      "bytes": 1729
+    }
+  ],
+  "input_schema": "input.schema.json",
+  "output_schema": "output.schema.json",
+  "dependencies": [
+    {
+      "kind": "interface",
+      "ref": "cubrim.benchmark.world_snapshot/1"
+    }
+  ],
+  "effects": {
+    "max_risk_class": "read",
+    "kinds": [
+      "read"
+    ]
+  },
+  "budgets": {
+    "max_calls": 1,
+    "wall_time_ms": 5000,
+    "memory_mib": 32,
+    "max_output_bytes": 4096
+  },
+  "provenance": {
+    "authoring_basis": "generated-reviewed",
+    "license": "MIT",
+    "derived_from": "https://github.com/Arcanada-one/custodium-arcana"
+  }
+}
