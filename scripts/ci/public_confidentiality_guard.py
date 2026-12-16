@@ -24,12 +24,15 @@ DEFAULT_FORBIDDEN_SHA256: frozenset[str] = frozenset(
 )
 
 _WORD_RE = re.compile(r"[a-z0-9]+")
+_HYPHEN_RE = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)+")
 _COMPOUND_RE = re.compile(r"[a-z0-9]+(?:[-_.][a-z0-9]+)+")
 
 
 def iter_normalized_tokens(text: str) -> Iterable[str]:
     lowered = text.lower()
     for m in _WORD_RE.finditer(lowered):
+        yield m.group(0)
+    for m in _HYPHEN_RE.finditer(lowered):
         yield m.group(0)
     for m in _COMPOUND_RE.finditer(lowered):
         yield m.group(0)
