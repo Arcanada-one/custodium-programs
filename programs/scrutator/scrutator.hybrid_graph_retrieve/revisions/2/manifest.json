@@ -25,7 +25,7 @@
   "source_closure": [
     {
       "path": "step.js",
-      "sha256": "59e8a826545fe779768b83cd9897530ed66e49bc372397ff7cdff8ad40aa5588",
+      "sha256": "a54db39df4d28fa2eeb6680bc5f4bd72887734069ebb7ce44ef372b2f40e665c",
       "media_type": "text/javascript",
       "bytes": 19399
     },
@@ -47,7 +47,7 @@
   "dependencies": [
     {
       "kind": "interface",
-      "ref": "scrutator.search/1"
+      "ref": "scrutator.search/2"
     },
     {
       "kind": "interface",

@@ -306,7 +306,7 @@ function step(input, state) {
       ? input.max_fetch_neighbors
       : 4;
 
-  // Round 0: validate inputs and emit scrutator.search/1.
+  // Round 0: validate inputs and emit scrutator.search/2.
   if (!state || state.round === 0) {
     if (typeof input.query !== "string" || input.query.trim().length === 0) {
       return errResult("failed", "query must be a non-empty string");
@@ -357,7 +357,7 @@ function step(input, state) {
     return {
       calls: [
         {
-          interface: "scrutator.search/1",
+          interface: "scrutator.search/2",
           project_id: projectId,
           args: searchArgs
         }

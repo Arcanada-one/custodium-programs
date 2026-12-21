@@ -704,7 +704,7 @@ def test_ingest_book_package_r2_forwards_kc2_provenance_rights_and_objects_only(
     seen_ingest_args: list[dict] = []
 
     def handler(call: dict):
-        if call["interface"] == "scrutator.book_package.ingest/1":
+        if call["interface"] == "scrutator.book_package.ingest/2":
             seen_ingest_args.append(call["args"])
             return {
                 "package_id": "pkg-kc2-001",
@@ -753,7 +753,7 @@ def test_hybrid_graph_retrieve_r2_forwards_kc2_filters():
     seen_search_args: list[dict] = []
 
     def handler(call: dict) -> dict:
-        assert call["interface"] == "scrutator.search/1"
+        assert call["interface"] == "scrutator.search/2"
         seen_search_args.append(call["args"])
         return {
             "hits": [{"chunk_id": "chk-kc2-1", "content": "Clean hit", "dense_rank": 1}],

@@ -210,7 +210,7 @@ function step(input, state) {
     return {
       calls: [
         {
-          interface: "scrutator.book_package.ingest/1",
+          interface: "scrutator.book_package.ingest/2",
           project_id: projectId,
           args: ingestArgs
         }

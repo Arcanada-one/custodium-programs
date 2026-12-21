@@ -24,7 +24,7 @@
   "source_closure": [
     {
       "path": "step.js",
-      "sha256": "89e957e30d37f6edd39ffad3d7dd680ecabe74d3b0a295286a8218c9c8c172b3",
+      "sha256": "39aa7285cc68d693a0bbb9e166bc6c1094ad0b43620ab9861b063e44324e0791",
       "media_type": "text/javascript",
       "bytes": 15545
     },
@@ -46,7 +46,7 @@
   "dependencies": [
     {
       "kind": "interface",
-      "ref": "scrutator.book_package.ingest/1"
+      "ref": "scrutator.book_package.ingest/2"
     },
     {
       "kind": "interface",
