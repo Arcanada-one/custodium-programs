@@ -1,0 +1,51 @@
+{
+  "valid": [
+    {
+      "name": "hybrid-graph-retrieve-with-kc2-quality-and-rights-filters",
+      "input": {
+        "namespace": "arcanada-books-kb",
+        "query": "What is the relationship between feedback loops and system resilience?",
+        "limit": 10,
+        "filters": {
+          "package_id": "pkg-example-001",
+          "page_min": 1,
+          "page_max": 50
+        },
+        "graph_hops": 1,
+        "expand_hops": 2,
+        "edge_types": ["supports", "contradicts"],
+        "fetch_neighbors": true,
+        "max_fetch_neighbors": 4,
+        "use_sparse": true,
+        "include_telemetry": true,
+        "include_damaged": false,
+        "exclude_restricted_verbatim": true
+      }
+    },
+    {
+      "name": "minimal-query-and-namespace",
+      "input": {
+        "namespace": "arcanada-books-kb",
+        "query": "foundational principles"
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "non-boolean-include-damaged",
+      "input": {
+        "namespace": "arcanada-books-kb",
+        "query": "test",
+        "include_damaged": "yes"
+      }
+    },
+    {
+      "name": "unexpected-extra-field",
+      "input": {
+        "namespace": "arcanada-books-kb",
+        "query": "test",
+        "raw_sql": "SELECT 1"
+      }
+    }
+  ]
+}

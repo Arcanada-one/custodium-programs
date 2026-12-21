@@ -1,0 +1,107 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "scrutator.hybrid_graph_retrieve/2 input",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["query", "namespace"],
+  "properties": {
+    "project_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+      "default": "scrutator"
+    },
+    "query": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4096
+    },
+    "namespace": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{0,127}$"
+    },
+    "limit": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 50,
+      "default": 10
+    },
+    "filters": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "project": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "source_type": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "package_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "book_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "object_types": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": { "type": "string", "minLength": 1, "maxLength": 64 }
+        },
+        "page_min": { "type": "integer", "minimum": 1 },
+        "page_max": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "graph_hops": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 2,
+      "default": 1
+    },
+    "graph_weight": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 10,
+      "default": 1.0
+    },
+    "expand_hops": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 2,
+      "default": 0
+    },
+    "seed_limit": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 20,
+      "default": 5
+    },
+    "edge_types": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 32,
+      "items": { "type": "string", "minLength": 1, "maxLength": 64 }
+    },
+    "traverse_limit": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 200,
+      "default": 32
+    },
+    "fetch_neighbors": {
+      "type": "boolean",
+      "default": false
+    },
+    "max_fetch_neighbors": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 6,
+      "default": 4
+    },
+    "use_sparse": {
+      "type": "boolean",
+      "default": true
+    },
+    "include_telemetry": {
+      "type": "boolean",
+      "default": true
+    },
+    "include_damaged": {
+      "type": "boolean"
+    },
+    "exclude_restricted_verbatim": {
+      "type": "boolean"
+    }
+  }
+}

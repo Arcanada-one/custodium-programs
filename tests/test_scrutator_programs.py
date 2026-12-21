@@ -14,7 +14,9 @@ import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
 INGEST_PKG = ROOT / "programs/scrutator/scrutator.ingest_book_package/revisions/1"
+INGEST_PKG_R2 = ROOT / "programs/scrutator/scrutator.ingest_book_package/revisions/2"
 RETRIEVE_PKG = ROOT / "programs/scrutator/scrutator.hybrid_graph_retrieve/revisions/1"
+RETRIEVE_PKG_R2 = ROOT / "programs/scrutator/scrutator.hybrid_graph_retrieve/revisions/2"
 
 
 def _load_pkg(pkg_dir: Path) -> tuple[dict, str, dict, dict]:
@@ -621,3 +623,146 @@ def test_scrutator_programs_execute_through_custodium_gateway_with_authz(tmp_pat
     assert out_f["result"]["status"] == "ok"
     assert out_f["result"]["verified"] is True
     assert out_f["result"]["chunks_indexed"] == 3
+
+
+# =====================================================================
+# KC2 s4 revisions/2 behavioral tests
+# =====================================================================
+
+
+def test_ingest_book_package_r2_forwards_kc2_provenance_rights_and_objects_only():
+    manifest, source, in_schema, out_schema = _load_pkg(INGEST_PKG_R2)
+    assert manifest["revision"] == "2"
+
+    digest = "sha256:" + "a" * 64
+    byte_digest = "sha256:" + "b" * 64
+    sem_digest = "sha256:" + "c" * 64
+    inp = {
+        "namespace": "arcanada-books-kb",
+        "package_id": "pkg-kc2-001",
+        "manifest_sha256": digest,
+        "manifest": {
+            "schema_version": "book-package/2",
+            "book_id": "book-kc2-001",
+            "title": "KC2 Provenance Book",
+            "language": "en",
+            "content_sha256": digest,
+            "repository": "Arcanada-one/books-corpus",
+            "source_commit": "deadbeef1234",
+            "relative_path": "books/kc2-001/manifest.json",
+            "revision_id": "rev-2",
+            "byte_digest": byte_digest,
+            "semantic_content_digest": sem_digest,
+            "generation_id": "gen-2026-12-21",
+            "kc2_admission": {"status": "admitted", "gate": "kc2-v2"},
+            "semantics_status": "verified",
+            "extraction_status": "complete",
+            "quality_status": "clean",
+            "damage_place_count": 0,
+            "package_status": "ready",
+            "rights_license_class": "restricted_verbatim",
+            "publishable_layers": ["objects", "relations"],
+            "integrity_status": "verified",
+            "objects_only": True,
+        },
+        "objects_only": True,
+        "batch_index": 0,
+        "batch_total": 1,
+        "document_slices": [],
+        "objects": [
+            {
+                "object_id": "obj-kc2-1",
+                "object_type": "claim",
+                "page": 3,
+                "content": "Bounded KC2 claim.",
+                "origin": "extracted",
+                "presented_as_author": True,
+                "status": "active",
+                "qualifiers": {"confidence": "high"},
+                "conditions": ["steady_state"],
+                "facets": ["governance"],
+            }
+        ],
+        "relations": [
+            {
+                "source_object_id": "obj-kc2-1",
+                "target_object_id": "obj-kc2-2",
+                "relation": "supports",
+                "weight": 0.95,
+                "page": 3,
+                "origin": "extracted",
+                "presented_as_author": False,
+                "status": "active",
+                "qualifiers": ["direct"],
+                "conditions": {"scope": "ch1"},
+                "facets": ["causal"],
+            }
+        ],
+    }
+    _assert_schema_valid(in_schema, inp)
+
+    seen_ingest_args: list[dict] = []
+
+    def handler(call: dict):
+        if call["interface"] == "scrutator.book_package.ingest/1":
+            seen_ingest_args.append(call["args"])
+            return {
+                "package_id": "pkg-kc2-001",
+                "namespace": "arcanada-books-kb",
+                "doc_ids": [],
+                "content_hashes": {},
+                "chunks_indexed": 0,
+                "objects_indexed": 1,
+                "edges_indexed": 1,
+                "unresolved_relations": 0,
+                "ingest_ms": 11.2,
+            }
+        if call["interface"] == "scrutator.chunks.list/1":
+            return [{"chunk_id": "c-obj-kc2", "source_path": "books/pkg-kc2-001/objects.jsonl"}]
+        raise AssertionError(f"unexpected call {call}")
+
+    res, _ = _run_quickjs(source, inp, handler)
+    _assert_schema_valid(out_schema, res)
+    assert res["status"] == "ok"
+    assert res["verified"] is True
+    assert len(seen_ingest_args) == 1
+    fwd = seen_ingest_args[0]
+    assert fwd["objects_only"] is True
+    assert fwd["manifest"]["repository"] == "Arcanada-one/books-corpus"
+    assert fwd["manifest"]["rights_license_class"] == "restricted_verbatim"
+    assert fwd["manifest"]["damage_place_count"] == 0
+    assert fwd["manifest"]["publishable_layers"] == ["objects", "relations"]
+    assert fwd["objects"][0]["presented_as_author"] is True
+    assert fwd["objects"][0]["qualifiers"] == {"confidence": "high"}
+    assert fwd["relations"][0]["origin"] == "extracted"
+    assert fwd["relations"][0]["facets"] == ["causal"]
+
+
+def test_hybrid_graph_retrieve_r2_forwards_kc2_filters():
+    manifest, source, in_schema, out_schema = _load_pkg(RETRIEVE_PKG_R2)
+    assert manifest["revision"] == "2"
+
+    inp = {
+        "namespace": "arcanada-books-kb",
+        "query": "kc2 rights filter",
+        "include_damaged": False,
+        "exclude_restricted_verbatim": True,
+    }
+    _assert_schema_valid(in_schema, inp)
+
+    seen_search_args: list[dict] = []
+
+    def handler(call: dict) -> dict:
+        assert call["interface"] == "scrutator.search/1"
+        seen_search_args.append(call["args"])
+        return {
+            "hits": [{"chunk_id": "chk-kc2-1", "content": "Clean hit", "dense_rank": 1}],
+            "telemetry": {"rrf_mode": "3way", "returned_tokens": 4},
+        }
+
+    res, calls = _run_quickjs(source, inp, handler)
+    _assert_schema_valid(out_schema, res)
+    assert len(calls) == 1
+    assert seen_search_args[0]["include_damaged"] is False
+    assert seen_search_args[0]["exclude_restricted_verbatim"] is True
+    assert res["status"] == "ok"

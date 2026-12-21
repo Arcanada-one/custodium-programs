@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "scrutator.hybrid_graph_retrieve/2 output",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["status", "hits", "graph_edges", "telemetry", "returned_tokens"],
+  "properties": {
+    "status": { "enum": ["ok", "denied", "unavailable", "failed"] },
+    "hits": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["chunk_id", "score", "content"],
+        "properties": {
+          "chunk_id": { "type": "string", "minLength": 1 },
+          "score": { "type": "number", "minimum": 0 },
+          "content": { "type": "string" },
+          "source_path": { "type": "string" },
+          "citation": { "type": "object" },
+          "metadata": { "type": "object" },
+          "graph_hop": { "type": "integer", "minimum": 0, "maximum": 2 }
+        }
+      }
+    },
+    "graph_edges": {
+      "type": "array",
+      "items": { "type": "object" }
+    },
+    "telemetry": {
+      "type": ["object", "null"]
+    },
+    "returned_tokens": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "reason": { "type": "string" }
+  }
+}

@@ -1,0 +1,78 @@
+{
+  "schema": "custodium.library-package/1",
+  "program_id": "scrutator.hybrid_graph_retrieve",
+  "revision": "2",
+  "semver": "0.2.0",
+  "title": "Hybrid vector+sparse+FTS+graph retrieval over Scrutator",
+  "purpose": "Single-call hybrid vector, sparse, FTS, and bounded 1-2 hop graph retrieval with optional neighbor fetch and deterministic 4-way RRF (k=60) fusion without LLM reranker side-effects.",
+  "tags": [
+    "scrutator",
+    "search",
+    "hybrid",
+    "graph",
+    "rrf",
+    "read-only"
+  ],
+  "use_cases": [
+    "Run deterministic 4-way RRF hybrid and 1-2 hop graph retrieval over Scrutator",
+    "Optionally fetch top graph neighbor chunks not returned in initial search hits"
+  ],
+  "runtime": {
+    "profile": "pure-step/1",
+    "abi": "step(input,state)"
+  },
+  "entrypoint": "step.js",
+  "source_closure": [
+    {
+      "path": "step.js",
+      "sha256": "59e8a826545fe779768b83cd9897530ed66e49bc372397ff7cdff8ad40aa5588",
+      "media_type": "text/javascript",
+      "bytes": 19399
+    },
+    {
+      "path": "input.schema.json",
+      "sha256": "05ad3f4c2fd339e1cc0e027fbbdd1aab00db62834d33fd4bb0645a9277b50289",
+      "media_type": "application/schema+json",
+      "bytes": 2588
+    },
+    {
+      "path": "output.schema.json",
+      "sha256": "ec4eb571e474f29bca5c5ea4e480bbb5b0dd1fa708d8d00208d1d94b921a6d3e",
+      "media_type": "application/schema+json",
+      "bytes": 1190
+    }
+  ],
+  "input_schema": "input.schema.json",
+  "output_schema": "output.schema.json",
+  "dependencies": [
+    {
+      "kind": "interface",
+      "ref": "scrutator.search/1"
+    },
+    {
+      "kind": "interface",
+      "ref": "scrutator.graph.traverse/1"
+    },
+    {
+      "kind": "interface",
+      "ref": "scrutator.fetch/1"
+    }
+  ],
+  "effects": {
+    "max_risk_class": "read",
+    "kinds": [
+      "read"
+    ]
+  },
+  "budgets": {
+    "max_calls": 8,
+    "wall_time_ms": 45000,
+    "memory_mib": 64,
+    "max_output_bytes": 1048576
+  },
+  "provenance": {
+    "authoring_basis": "generated-reviewed",
+    "license": "MIT",
+    "derived_from": "https://github.com/Arcanada-one/scrutator"
+  }
+}

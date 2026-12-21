@@ -1,0 +1,74 @@
+{
+  "schema": "custodium.library-package/1",
+  "program_id": "scrutator.ingest_book_package",
+  "revision": "2",
+  "semver": "0.2.0",
+  "title": "Ingest bounded book-package/2 slice into Scrutator with readback",
+  "purpose": "Deterministically ingest a bounded book-package/2 slice (manifest, document slices, objects, relations) into Scrutator and verify readback chunk count and content hashes in one governed invocation.",
+  "tags": [
+    "scrutator",
+    "books-kb",
+    "ingest",
+    "book-package",
+    "readback"
+  ],
+  "use_cases": [
+    "Ingest a bounded book-package/2 chapter, object, and relation batch through Custodium",
+    "Verify persisted chunks and content_hash readback before reporting completion"
+  ],
+  "runtime": {
+    "profile": "pure-step/1",
+    "abi": "step(input,state)"
+  },
+  "entrypoint": "step.js",
+  "source_closure": [
+    {
+      "path": "step.js",
+      "sha256": "89e957e30d37f6edd39ffad3d7dd680ecabe74d3b0a295286a8218c9c8c172b3",
+      "media_type": "text/javascript",
+      "bytes": 15545
+    },
+    {
+      "path": "input.schema.json",
+      "sha256": "2eaf2793fe6c0c4f3df1cc637f396459b566b454ddb1162de9946abcbe606f81",
+      "media_type": "application/schema+json",
+      "bytes": 7369
+    },
+    {
+      "path": "output.schema.json",
+      "sha256": "5b032eaa6e07e86640990865f81c3a07009588fe049739bb6b64e3a82ee691c2",
+      "media_type": "application/schema+json",
+      "bytes": 1163
+    }
+  ],
+  "input_schema": "input.schema.json",
+  "output_schema": "output.schema.json",
+  "dependencies": [
+    {
+      "kind": "interface",
+      "ref": "scrutator.book_package.ingest/1"
+    },
+    {
+      "kind": "interface",
+      "ref": "scrutator.chunks.list/1"
+    }
+  ],
+  "effects": {
+    "max_risk_class": "write_reversible",
+    "kinds": [
+      "read",
+      "write"
+    ]
+  },
+  "budgets": {
+    "max_calls": 12,
+    "wall_time_ms": 180000,
+    "memory_mib": 64,
+    "max_output_bytes": 262144
+  },
+  "provenance": {
+    "authoring_basis": "generated-reviewed",
+    "license": "MIT",
+    "derived_from": "https://github.com/Arcanada-one/scrutator"
+  }
+}
