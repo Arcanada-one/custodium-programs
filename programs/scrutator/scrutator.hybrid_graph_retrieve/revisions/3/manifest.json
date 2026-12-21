@@ -4,7 +4,7 @@
   "revision": "3",
   "semver": "0.3.0",
   "title": "Bounded hybrid vector+sparse+FTS+graph retrieval over Scrutator",
-  "purpose": "Single-call hybrid vector, sparse, FTS, and bounded 1-2 hop graph retrieval with deterministic context token budgeting (max_context_tokens, max_chunk_chars, compact_mode), overlapping page deduplication, optional neighbor fetch, and 4-way RRF (k=60) fusion without LLM reranker side-effects.",
+  "purpose": "Single-call hybrid vector, sparse, FTS, and 1-2 hop graph retrieval with deterministic token budgeting (max_context_tokens, max_chunk_chars, compact_mode), overlapping page dedup, and 4-way RRF (k=60) fusion.",
   "tags": [
     "scrutator",
     "search",
