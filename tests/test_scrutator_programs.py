@@ -121,7 +121,7 @@ def test_ingest_book_package_happy_path_and_readback_verification():
                 "ingest_ms": 42.5,
             }
         if call["interface"] == "scrutator.chunks.list/1":
-            assert call["args"]["source_path"] == slice_path
+            assert call["args"] == {"namespace": "arcanada-books-kb", "source_path": slice_path}
             return {
                 "chunk_count": 4,
                 "chunks": [{"chunk_id": "c1", "content_hash": "hash-abc-123"}],
@@ -141,6 +141,91 @@ def test_ingest_book_package_happy_path_and_readback_verification():
     assert res["edges_indexed"] == 1
     assert res["content_hashes"] == {slice_path: "hash-abc-123"}
     assert res["verified_paths"] == [slice_path]
+
+
+def test_ingest_book_package_top_level_array_readback_and_package_only_verify():
+    _, source, in_schema, out_schema = _load_pkg(INGEST_PKG)
+    inp = _sample_ingest_input()
+    _assert_schema_valid(in_schema, inp)
+    slice_path = "books/pkg-book-001/document.md#part-0"
+
+    # 1. Top-level JSON array response from GET /v1/chunks (Scrutator list[ChunkLookupResult])
+    def handler_array(call: dict):
+        if call["interface"] == "scrutator.book_package.ingest/1":
+            return {
+                "package_id": "pkg-book-001",
+                "namespace": "arcanada-books-kb",
+                "doc_ids": ["doc-001"],
+                "content_hashes": {slice_path: "sha256:abc123"},
+                "chunks_indexed": 2,
+                "objects_indexed": 1,
+                "edges_indexed": 1,
+                "unresolved_relations": 0,
+                "ingest_ms": 18.0,
+            }
+        if call["interface"] == "scrutator.chunks.list/1":
+            assert call["args"] == {"namespace": "arcanada-books-kb", "source_path": slice_path}
+            return [
+                {
+                    "chunk_id": "c1",
+                    "chunk_index": 0,
+                    "source_path": slice_path,
+                    "source_type": "md",
+                    "content_preview": "Chapter 1",
+                    "metadata": {"content_hash": "sha256:abc123", "package_id": "pkg-book-001"},
+                },
+                {
+                    "chunk_id": "c2",
+                    "chunk_index": 1,
+                    "source_path": slice_path,
+                    "source_type": "md",
+                    "content_preview": "Chapter 1 cont.",
+                    "metadata": {"content_hash": "sha256:abc123", "package_id": "pkg-book-001"},
+                },
+            ]
+        raise AssertionError(f"unexpected call {call}")
+
+    res_arr, _ = _run_quickjs(source, inp, handler_array)
+    _assert_schema_valid(out_schema, res_arr)
+    assert res_arr["status"] == "ok"
+    assert res_arr["verified"] is True
+    assert res_arr["verified_paths"] == [slice_path]
+
+    # 2. Objects/relations-only batch (no document_slices) -> verifies by package_id with array response
+    pkg_only_inp = _sample_ingest_input(document_slices=[])
+    _assert_schema_valid(in_schema, pkg_only_inp)
+
+    def handler_pkg_only(call: dict):
+        if call["interface"] == "scrutator.book_package.ingest/1":
+            return {
+                "package_id": "pkg-book-001",
+                "namespace": "arcanada-books-kb",
+                "doc_ids": [],
+                "content_hashes": {},
+                "chunks_indexed": 0,
+                "objects_indexed": 1,
+                "edges_indexed": 1,
+                "unresolved_relations": 0,
+                "ingest_ms": 10.0,
+            }
+        if call["interface"] == "scrutator.chunks.list/1":
+            assert call["args"] == {"namespace": "arcanada-books-kb", "package_id": "pkg-book-001"}
+            return [
+                {
+                    "chunk_id": "c-obj-1",
+                    "chunk_index": 0,
+                    "source_path": "books/pkg-book-001/objects.jsonl",
+                    "source_type": "book_object",
+                    "metadata": {"package_id": "pkg-book-001"},
+                }
+            ]
+        raise AssertionError(f"unexpected call {call}")
+
+    res_pkg, _ = _run_quickjs(source, pkg_only_inp, handler_pkg_only)
+    _assert_schema_valid(out_schema, res_pkg)
+    assert res_pkg["status"] == "ok"
+    assert res_pkg["verified"] is True
+    assert res_pkg["verified_paths"] == []
 
 
 def test_ingest_book_package_readback_mismatch_and_zero_chunks_unverified():
@@ -340,10 +425,21 @@ def test_hybrid_graph_retrieve_multi_round_traverse_fetch_and_rrf_fusion():
                 "telemetry": {"graph_ms": 6.5},
             }
         if call["interface"] == "scrutator.fetch/1":
-            cid = call["args"]["chunk_id"]
+            assert call["args"]["by"] == "chunk_id"
+            assert call["args"]["include"] == ["content", "provenance"]
+            assert set(call["args"].keys()) == {"by", "id", "include"}
+            cid = call["args"]["id"]
             return {
-                "chunk_id": cid,
+                "source_id": "0123456789abcdef",
+                "path": f"books/b/{cid}.md",
                 "content": f"Fetched body for {cid}",
+                "content_len_tokens": 12,
+                "content_hash": "sha256:" + "0" * 64,
+                "index_snapshot_id": "snap-1",
+                "indexed_at": "2026-12-21T00:00:00Z",
+                "embedding_model_id": "bge-m3",
+                "namespace": "arcanada-books-kb",
+                "trust_class": "evidence",
                 "citation": {"chunk_id": cid, "page_start": 12, "page_end": 12},
             }
         raise AssertionError(f"unexpected call {call}")
@@ -360,10 +456,11 @@ def test_hybrid_graph_retrieve_multi_round_traverse_fetch_and_rrf_fusion():
         "scrutator.fetch/1",
     ]
     # chk-2 was in Round 0 so it is NOT refetched; chk-3 and chk-4 ARE fetched
-    fetched_ids = [c["args"]["chunk_id"] for c in calls1 if c["interface"] == "scrutator.fetch/1"]
+    fetched_ids = [c["args"]["id"] for c in calls1 if c["interface"] == "scrutator.fetch/1"]
     assert fetched_ids == ["chk-3", "chk-4"]
     by_id = {h["chunk_id"]: h for h in res1["hits"]}
     assert by_id["chk-3"]["content"] == "Fetched body for chk-3"
+    assert by_id["chk-3"]["source_path"] == "books/b/chk-3.md"
     assert by_id["chk-3"]["citation"]["page_start"] == 12
     assert res1["telemetry"]["rrf_mode"] == "4way"
     assert res1["telemetry"]["graph_ms"] == 6.5

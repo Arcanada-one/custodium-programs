@@ -209,7 +209,11 @@ function finalizeResult(searchHits, neighborHits, fetchedMap, graphEdges, teleme
       if (fetched) {
         if (typeof fetched.content === "string" && fetched.content.length > 0) content = fetched.content;
         if (isPlainObj(fetched.citation)) citation = fetched.citation;
-        if (typeof fetched.source_path === "string" && fetched.source_path.length > 0) sourcePath = fetched.source_path;
+        if (typeof fetched.source_path === "string" && fetched.source_path.length > 0) {
+          sourcePath = fetched.source_path;
+        } else if (typeof fetched.path === "string" && fetched.path.length > 0) {
+          sourcePath = fetched.path;
+        }
         if (isPlainObj(fetched.metadata)) metadata = fetched.metadata;
       }
       byId[nh.chunk_id] = {
@@ -493,12 +497,10 @@ function step(input, state) {
         var fetchIds = [];
         for (var fc = 0; fc < toFetch.length; fc++) {
           var fArgs = {
-            namespace: input.namespace,
-            chunk_id: toFetch[fc].chunk_id
+            by: "chunk_id",
+            id: toFetch[fc].chunk_id,
+            include: ["content", "provenance"]
           };
-          if (toFetch[fc].source_path) {
-            fArgs.source_path = toFetch[fc].source_path;
-          }
           fetchCalls.push({
             interface: "scrutator.fetch/1",
             project_id: memo.project_id || projectId,

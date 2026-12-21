@@ -62,6 +62,18 @@ function failResult(input, status, reason, partial) {
 }
 
 function extractReadbackHash(res) {
+  if (Array.isArray(res)) {
+    if (res.length > 0 && isPlainObj(res[0])) {
+      if (typeof res[0].content_hash === "string" && res[0].content_hash.length > 0) {
+        return res[0].content_hash;
+      }
+      if (isPlainObj(res[0].metadata) && typeof res[0].metadata.content_hash === "string" && res[0].metadata.content_hash.length > 0) {
+        return res[0].metadata.content_hash;
+      }
+    }
+    return null;
+  }
+  if (!isPlainObj(res)) return null;
   if (typeof res.content_hash === "string" && res.content_hash.length > 0) {
     return res.content_hash;
   }
@@ -74,7 +86,7 @@ function extractReadbackHash(res) {
     if (typeof list[0].content_hash === "string" && list[0].content_hash.length > 0) {
       return list[0].content_hash;
     }
-    if (isPlainObj(list[0].metadata) && typeof list[0].metadata.content_hash === "string") {
+    if (isPlainObj(list[0].metadata) && typeof list[0].metadata.content_hash === "string" && list[0].metadata.content_hash.length > 0) {
       return list[0].metadata.content_hash;
     }
   }
@@ -82,6 +94,8 @@ function extractReadbackHash(res) {
 }
 
 function extractChunkCount(res) {
+  if (Array.isArray(res)) return res.length;
+  if (!isPlainObj(res)) return -1;
   if (isNonNegInt(res.chunk_count)) return res.chunk_count;
   if (isNonNegInt(res.total)) return res.total;
   if (isNonNegInt(res.count)) return res.count;
@@ -315,8 +329,7 @@ function step(input, state) {
         project_id: memo.project_id || projectId,
         args: {
           namespace: input.namespace,
-          source_path: verifyPaths[vp],
-          package_id: input.package_id
+          source_path: verifyPaths[vp]
         }
       });
     }
@@ -341,7 +354,7 @@ function step(input, state) {
 
     if (memo.package_only_verify === true) {
       var pkgRes = results[0];
-      if (!isPlainObj(pkgRes) || isFlagSet(pkgRes.denied) || isFlagSet(pkgRes.unavailable)) {
+      if (!Array.isArray(pkgRes) && (!isPlainObj(pkgRes) || isFlagSet(pkgRes.denied) || isFlagSet(pkgRes.unavailable))) {
         return failResult(input, "unverified", "package readback failed or unavailable", sum);
       }
       var pkgCount = extractChunkCount(pkgRes);
@@ -374,7 +387,7 @@ function step(input, state) {
     for (var i = 0; i < expectedPaths.length; i++) {
       var path = expectedPaths[i];
       var rb = results[i];
-      if (!isPlainObj(rb) || isFlagSet(rb.denied) || isFlagSet(rb.unavailable)) {
+      if (!Array.isArray(rb) && (!isPlainObj(rb) || isFlagSet(rb.denied) || isFlagSet(rb.unavailable))) {
         return failResult(input, "unverified", "readback failed for source_path: " + path, sum);
       }
       var cnt = extractChunkCount(rb);
