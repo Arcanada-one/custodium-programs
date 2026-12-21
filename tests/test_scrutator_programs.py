@@ -17,6 +17,7 @@ INGEST_PKG = ROOT / "programs/scrutator/scrutator.ingest_book_package/revisions/
 INGEST_PKG_R2 = ROOT / "programs/scrutator/scrutator.ingest_book_package/revisions/2"
 RETRIEVE_PKG = ROOT / "programs/scrutator/scrutator.hybrid_graph_retrieve/revisions/1"
 RETRIEVE_PKG_R2 = ROOT / "programs/scrutator/scrutator.hybrid_graph_retrieve/revisions/2"
+RETRIEVE_PKG_R3 = ROOT / "programs/scrutator/scrutator.hybrid_graph_retrieve/revisions/3"
 
 
 def _load_pkg(pkg_dir: Path) -> tuple[dict, str, dict, dict]:
@@ -766,3 +767,203 @@ def test_hybrid_graph_retrieve_r2_forwards_kc2_filters():
     assert seen_search_args[0]["include_damaged"] is False
     assert seen_search_args[0]["exclude_restricted_verbatim"] is True
     assert res["status"] == "ok"
+
+
+# =====================================================================
+# CUST-RETR-BUDGET-01: scrutator.hybrid_graph_retrieve/3 bounded context
+# =====================================================================
+
+
+def test_hybrid_graph_retrieve_r3_budgets_24k_tokens_and_preserves_kc2_fields():
+    manifest, source, in_schema, out_schema = _load_pkg(RETRIEVE_PKG_R3)
+    assert manifest["revision"] == "3"
+
+    inp = {
+        "namespace": "arcanada-books-kb",
+        "query": "bounded context retrieval budget",
+        "limit": 30,
+        "include_damaged": False,
+        "exclude_restricted_verbatim": True,
+    }
+    _assert_schema_valid(in_schema, inp)
+
+    # 24 hits x ~4,000 chars each (~24,000+ content tokens) plus verbose boilerplate metadata
+    # and overlapping (package_id, page_start, page_end) duplicates.
+    long_body = ("Systems resilience depends on bounded feedback loops and verified provenance. " * 60).strip()
+    assert len(long_body) > 4000
+
+    raw_hits = []
+    for idx in range(1, 25):
+        # Hit 2 intentionally overlaps Hit 1 on (pkg-book-001, page 10..12) with lower score
+        if idx == 2:
+            pkg_id, p_start, p_end = "pkg-book-001", 11, 13
+        else:
+            pkg_id, p_start, p_end = f"pkg-book-{idx:03d}", idx * 10, idx * 10 + 2
+        raw_hits.append(
+            {
+                "chunk_id": f"chk-budget-{idx:02d}",
+                "content": f"Chunk {idx} intro. " + long_body,
+                "source_path": f"books/{pkg_id}/document.md#part-{idx}",
+                "dense_rank": idx,
+                "sparse_rank": idx,
+                "fts_rank": idx,
+                "graph_rank": idx,
+                "graph_hop": 0,
+                "citation": {
+                    "chunk_id": f"chk-budget-{idx:02d}",
+                    "doc_id": f"doc-{idx:02d}",
+                    "source_path": f"books/{pkg_id}/document.md#part-{idx}",
+                    "page_start": p_start,
+                    "page_end": p_end,
+                    "package_id": pkg_id,
+                    "object_id": f"obj-{idx:02d}",
+                    "graph_hop": 0,
+                    "verbose_citation_dump": "X" * 500,
+                },
+                "metadata": {
+                    "package_id": pkg_id,
+                    "object_id": f"obj-{idx:02d}",
+                    "page_start": p_start,
+                    "page_end": p_end,
+                    "source_type": "book_object",
+                    "quality_status": "clean",
+                    "rights_license_class": "restricted_verbatim",
+                    "kc2_admission": {"status": "admitted", "gate": "kc2-v2"},
+                    "dedup_key": f"dk-{idx:02d}",
+                    "graph_neighbors": [f"chk-nbr-{idx:02d}"],
+                    "raw_html": "<div>" + ("boilerplate " * 100) + "</div>",
+                    "debug_trace": {"huge": "Y" * 1000},
+                },
+            }
+        )
+
+    raw_edges = [
+        {"source_chunk_id": f"chk-budget-{i:02d}", "target_chunk_id": f"chk-nbr-{i:02d}", "edge_type": "supports"}
+        for i in range(1, 25)
+    ]
+    telemetry = {
+        "embed_ms": 12.0,
+        "dense_ms": 5.0,
+        "sparse_ms": 3.0,
+        "fts_ms": 2.0,
+        "graph_ms": 4.0,
+        "rerank_ms": 0.0,
+        "total_ms": 26.0,
+        "chunks_scanned": 240,
+        "returned_tokens": 24375,
+        "rrf_mode": "4way",
+        "rerank_used": False,
+    }
+
+    def handler(call: dict) -> dict:
+        assert call["interface"] == "scrutator.search/2"
+        return {"hits": raw_hits, "graph_edges": raw_edges, "telemetry": telemetry}
+
+    res1, calls = _run_quickjs(source, inp, handler)
+    res2, _ = _run_quickjs(source, inp, handler)
+    _assert_schema_valid(out_schema, res1)
+    assert json.dumps(res1, sort_keys=True) == json.dumps(res2, sort_keys=True)
+    assert len(calls) == 1
+    assert res1["status"] == "ok"
+    assert res1["max_context_tokens"] == 3500
+    assert res1["budget_truncated"] is True
+    assert 0 < res1["returned_tokens"] <= 3500
+    assert res1["telemetry"] == telemetry
+
+    # Overlapping hit chk-budget-02 (pkg-book-001, pages 11..13) must be deduplicated against chk-budget-01 (10..12)
+    returned_ids = [h["chunk_id"] for h in res1["hits"]]
+    assert "chk-budget-01" in returned_ids
+    assert "chk-budget-02" not in returned_ids
+    assert len(res1["hits"]) < 24
+
+    for h in res1["hits"]:
+        assert len(h["content"]) <= 1200
+        assert h["content"].endswith("…")
+        # Required KC2 / citation / graph fields ALWAYS preserved
+        assert h["chunk_id"].startswith("chk-budget-")
+        assert h["package_id"].startswith("pkg-book-")
+        assert h["object_id"].startswith("obj-")
+        assert isinstance(h["page_start"], int)
+        assert isinstance(h["page_end"], int)
+        assert h["source_type"] == "book_object"
+        assert h["quality_status"] == "clean"
+        assert h["rights_license_class"] == "restricted_verbatim"
+        assert h["kc2_admission"] == {"status": "admitted", "gate": "kc2-v2"}
+        assert h["dedup_key"].startswith("dk-")
+        assert h["score"] > 0
+        assert isinstance(h["graph_neighbors"], list) and len(h["graph_neighbors"]) == 1
+        # Verbose boilerplate stripped in compact_mode=True
+        assert "raw_html" not in h.get("metadata", {})
+        assert "debug_trace" not in h.get("metadata", {})
+        assert "verbose_citation_dump" not in h.get("citation", {})
+
+
+def test_hybrid_graph_retrieve_r3_non_compact_and_untruncated_small_input():
+    _, source, in_schema, out_schema = _load_pkg(RETRIEVE_PKG_R3)
+
+    # 1. Small input fits easily -> budget_truncated=False, no ellipsis
+    small_inp = {
+        "namespace": "arcanada-books-kb",
+        "query": "short answer",
+        "max_context_tokens": 2000,
+        "max_chunk_chars": 500,
+        "compact_mode": True,
+    }
+    _assert_schema_valid(in_schema, small_inp)
+
+    def small_handler(call: dict) -> dict:
+        return {
+            "hits": [
+                {
+                    "chunk_id": "chk-small-1",
+                    "content": "Concise verified fact.",
+                    "dense_rank": 1,
+                    "metadata": {"package_id": "pkg-s", "page_start": 1, "page_end": 1},
+                }
+            ],
+            "telemetry": {"rrf_mode": "4way", "graph_ms": 1.0},
+        }
+
+    res_small, _ = _run_quickjs(source, small_inp, small_handler)
+    _assert_schema_valid(out_schema, res_small)
+    assert res_small["status"] == "ok"
+    assert res_small["budget_truncated"] is False
+    assert res_small["max_context_tokens"] == 2000
+    assert res_small["returned_tokens"] < 200
+    assert res_small["hits"][0]["content"] == "Concise verified fact."
+
+    # 2. compact_mode=False keeps overlapping pages and extra metadata while still enforcing max_chunk_chars
+    non_compact_inp = {
+        "namespace": "arcanada-books-kb",
+        "query": "overlap keep",
+        "max_context_tokens": 4000,
+        "max_chunk_chars": 150,
+        "compact_mode": False,
+    }
+    _assert_schema_valid(in_schema, non_compact_inp)
+
+    def overlap_handler(call: dict) -> dict:
+        return {
+            "hits": [
+                {
+                    "chunk_id": "chk-ov-1",
+                    "content": "word " * 60,
+                    "dense_rank": 1,
+                    "metadata": {"package_id": "pkg-1", "page_start": 5, "page_end": 6, "raw_html": "<p>keep</p>"},
+                },
+                {
+                    "chunk_id": "chk-ov-2",
+                    "content": "word " * 60,
+                    "dense_rank": 2,
+                    "metadata": {"package_id": "pkg-1", "page_start": 5, "page_end": 6, "raw_html": "<p>keep2</p>"},
+                },
+            ],
+            "telemetry": {"rrf_mode": "4way", "graph_ms": 1.0},
+        }
+
+    res_nc, _ = _run_quickjs(source, non_compact_inp, overlap_handler)
+    _assert_schema_valid(out_schema, res_nc)
+    assert [h["chunk_id"] for h in res_nc["hits"]] == ["chk-ov-1", "chk-ov-2"]
+    assert res_nc["hits"][0]["metadata"]["raw_html"] == "<p>keep</p>"
+    assert len(res_nc["hits"][0]["content"]) <= 150
+    assert res_nc["hits"][0]["content"].endswith("…")

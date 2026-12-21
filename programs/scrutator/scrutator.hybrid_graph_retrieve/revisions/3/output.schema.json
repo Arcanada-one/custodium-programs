@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "scrutator.hybrid_graph_retrieve/3 output",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "status",
+    "hits",
+    "graph_edges",
+    "telemetry",
+    "returned_tokens",
+    "max_context_tokens",
+    "budget_truncated"
+  ],
+  "properties": {
+    "status": { "enum": ["ok", "denied", "unavailable", "failed"] },
+    "hits": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["chunk_id", "score", "content"],
+        "properties": {
+          "chunk_id": { "type": "string", "minLength": 1 },
+          "score": { "type": "number", "minimum": 0 },
+          "content": { "type": "string" },
+          "source_path": { "type": "string" },
+          "source_type": { "type": ["string", "null"] },
+          "package_id": { "type": ["string", "null"] },
+          "object_id": { "type": ["string", "null"] },
+          "page_start": { "type": ["integer", "null"] },
+          "page_end": { "type": ["integer", "null"] },
+          "quality_status": { "type": ["string", "null"] },
+          "rights_license_class": { "type": ["string", "null"] },
+          "kc2_admission": { "type": ["string", "object", "null"] },
+          "dedup_key": { "type": ["string", "null"] },
+          "graph_neighbors": {
+            "type": "array",
+            "items": { "type": ["string", "object"] }
+          },
+          "citation": { "type": "object" },
+          "metadata": { "type": "object" },
+          "graph_hop": { "type": "integer", "minimum": 0, "maximum": 2 }
+        }
+      }
+    },
+    "graph_edges": {
+      "type": "array",
+      "items": { "type": "object" }
+    },
+    "telemetry": {
+      "type": ["object", "null"]
+    },
+    "returned_tokens": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "max_context_tokens": {
+      "type": "integer",
+      "minimum": 200,
+      "maximum": 16000
+    },
+    "budget_truncated": {
+      "type": "boolean"
+    },
+    "reason": { "type": "string" }
+  }
+}

@@ -1,0 +1,79 @@
+{
+  "schema": "custodium.library-package/1",
+  "program_id": "scrutator.hybrid_graph_retrieve",
+  "revision": "3",
+  "semver": "0.3.0",
+  "title": "Bounded hybrid vector+sparse+FTS+graph retrieval over Scrutator",
+  "purpose": "Single-call hybrid vector, sparse, FTS, and bounded 1-2 hop graph retrieval with deterministic context token budgeting (max_context_tokens, max_chunk_chars, compact_mode), overlapping page deduplication, optional neighbor fetch, and 4-way RRF (k=60) fusion without LLM reranker side-effects.",
+  "tags": [
+    "scrutator",
+    "search",
+    "hybrid",
+    "graph",
+    "rrf",
+    "budgeted",
+    "read-only"
+  ],
+  "use_cases": [
+    "Run deterministic 4-way RRF hybrid and 1-2 hop graph retrieval over Scrutator within an explicit token budget",
+    "Deduplicate overlapping page spans and strip verbose boilerplate while preserving KC2 and citation provenance"
+  ],
+  "runtime": {
+    "profile": "pure-step/1",
+    "abi": "step(input,state)"
+  },
+  "entrypoint": "step.js",
+  "source_closure": [
+    {
+      "path": "step.js",
+      "sha256": "3804d2e5a8dfe761dc119ba580254eb55439c86bd2d0d1c4501d1d7720487313",
+      "media_type": "text/javascript",
+      "bytes": 26965
+    },
+    {
+      "path": "input.schema.json",
+      "sha256": "08935119e0353e23e17ec4136c917c73d085bbf0311a7b975e4a92e2c8f77466",
+      "media_type": "application/schema+json",
+      "bytes": 2916
+    },
+    {
+      "path": "output.schema.json",
+      "sha256": "aa58b8d84f19afa0b35aa8efaee8478a5a88e9359c2da8adc1734df6eff6a5bc",
+      "media_type": "application/schema+json",
+      "bytes": 2083
+    }
+  ],
+  "input_schema": "input.schema.json",
+  "output_schema": "output.schema.json",
+  "dependencies": [
+    {
+      "kind": "interface",
+      "ref": "scrutator.search/2"
+    },
+    {
+      "kind": "interface",
+      "ref": "scrutator.graph.traverse/1"
+    },
+    {
+      "kind": "interface",
+      "ref": "scrutator.fetch/1"
+    }
+  ],
+  "effects": {
+    "max_risk_class": "read",
+    "kinds": [
+      "read"
+    ]
+  },
+  "budgets": {
+    "max_calls": 8,
+    "wall_time_ms": 45000,
+    "memory_mib": 64,
+    "max_output_bytes": 1048576
+  },
+  "provenance": {
+    "authoring_basis": "generated-reviewed",
+    "license": "MIT",
+    "derived_from": "https://github.com/Arcanada-one/scrutator"
+  }
+}

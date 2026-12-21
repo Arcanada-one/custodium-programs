@@ -1,0 +1,88 @@
+{
+  "valid": [
+    {
+      "name": "bounded-context-budget-defaults-with-kc2-filters",
+      "input": {
+        "namespace": "arcanada-books-kb",
+        "query": "What is the relationship between feedback loops and system resilience?",
+        "limit": 10,
+        "filters": {
+          "package_id": "pkg-example-001",
+          "page_min": 1,
+          "page_max": 50
+        },
+        "graph_hops": 1,
+        "expand_hops": 2,
+        "edge_types": ["supports", "contradicts"],
+        "fetch_neighbors": true,
+        "max_fetch_neighbors": 4,
+        "use_sparse": true,
+        "include_telemetry": true,
+        "include_damaged": false,
+        "exclude_restricted_verbatim": true,
+        "max_context_tokens": 3500,
+        "max_chunk_chars": 1200,
+        "compact_mode": true
+      }
+    },
+    {
+      "name": "minimal-query-and-namespace-uses-budget-defaults",
+      "input": {
+        "namespace": "arcanada-books-kb",
+        "query": "foundational principles"
+      }
+    },
+    {
+      "name": "non-compact-mode-with-high-budget",
+      "input": {
+        "namespace": "arcanada-books-kb",
+        "query": "detailed provenance audit",
+        "max_context_tokens": 16000,
+        "max_chunk_chars": 8000,
+        "compact_mode": false
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "max-context-tokens-below-minimum",
+      "input": {
+        "namespace": "arcanada-books-kb",
+        "query": "test",
+        "max_context_tokens": 199
+      }
+    },
+    {
+      "name": "max-context-tokens-above-maximum",
+      "input": {
+        "namespace": "arcanada-books-kb",
+        "query": "test",
+        "max_context_tokens": 16001
+      }
+    },
+    {
+      "name": "max-chunk-chars-below-minimum",
+      "input": {
+        "namespace": "arcanada-books-kb",
+        "query": "test",
+        "max_chunk_chars": 99
+      }
+    },
+    {
+      "name": "non-boolean-compact-mode",
+      "input": {
+        "namespace": "arcanada-books-kb",
+        "query": "test",
+        "compact_mode": "true"
+      }
+    },
+    {
+      "name": "unexpected-extra-field",
+      "input": {
+        "namespace": "arcanada-books-kb",
+        "query": "test",
+        "raw_sql": "SELECT 1"
+      }
+    }
+  ]
+}
