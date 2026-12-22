@@ -15,6 +15,7 @@ import pytest
 ROOT = Path(__file__).resolve().parent.parent
 INGEST_PKG = ROOT / "programs/scrutator/scrutator.ingest_book_package/revisions/1"
 INGEST_PKG_R2 = ROOT / "programs/scrutator/scrutator.ingest_book_package/revisions/2"
+INGEST_PKG_R3 = ROOT / "programs/scrutator/scrutator.ingest_book_package/revisions/3"
 RETRIEVE_PKG = ROOT / "programs/scrutator/scrutator.hybrid_graph_retrieve/revisions/1"
 RETRIEVE_PKG_R2 = ROOT / "programs/scrutator/scrutator.hybrid_graph_retrieve/revisions/2"
 RETRIEVE_PKG_R3 = ROOT / "programs/scrutator/scrutator.hybrid_graph_retrieve/revisions/3"
@@ -967,3 +968,104 @@ def test_hybrid_graph_retrieve_r3_non_compact_and_untruncated_small_input():
     assert res_nc["hits"][0]["metadata"]["raw_html"] == "<p>keep</p>"
     assert len(res_nc["hits"][0]["content"]) <= 150
     assert res_nc["hits"][0]["content"].endswith("…")
+
+
+# =====================================================================
+# scrutator.ingest_book_package/3 (include_content=false readback)
+# =====================================================================
+
+
+def test_ingest_book_package_r3_uses_chunks_list_v2_include_content_false():
+    manifest, source, in_schema, out_schema = _load_pkg(INGEST_PKG_R3)
+    assert manifest["revision"] == "3"
+    dep_refs = {d["ref"] for d in manifest["dependencies"]}
+    assert dep_refs == {"scrutator.book_package.ingest/2", "scrutator.chunks.list/2"}
+    assert len(manifest["purpose"]) <= 280
+
+    inp = _sample_ingest_input()
+    _assert_schema_valid(in_schema, inp)
+    slice_path = "books/pkg-book-001/document.md#part-0"
+
+    def handler(call: dict) -> Any:
+        if call["interface"] == "scrutator.book_package.ingest/2":
+            return {
+                "package_id": "pkg-book-001",
+                "namespace": "arcanada-books-kb",
+                "doc_ids": ["doc-001"],
+                "content_hashes": {slice_path: "hash-r3-123"},
+                "chunks_indexed": 1200,
+                "objects_indexed": 1,
+                "edges_indexed": 1,
+                "unresolved_relations": 0,
+                "ingest_ms": 42.0,
+            }
+        if call["interface"] == "scrutator.chunks.list/2":
+            assert call["args"]["include_content"] is False
+            assert call["args"]["source_path"] == slice_path
+            assert call["args"]["namespace"] == "arcanada-books-kb"
+            return [
+                {
+                    "chunk_id": "chk-001",
+                    "chunk_index": 0,
+                    "source_path": slice_path,
+                    "content_preview": "",
+                    "metadata": {"content_hash": "hash-r3-123"},
+                }
+            ]
+        raise AssertionError(f"Unexpected interface call: {call}")
+
+    res, recorded = _run_quickjs(source, inp, handler)
+    _assert_schema_valid(out_schema, res)
+    assert res["status"] == "ok"
+    assert res["verified"] is True
+    assert res["verified_paths"] == [slice_path]
+    assert [c["interface"] for c in recorded] == [
+        "scrutator.book_package.ingest/2",
+        "scrutator.chunks.list/2",
+    ]
+
+
+def test_ingest_book_package_r3_objects_only_package_readback_include_content_false():
+    _, source, in_schema, out_schema = _load_pkg(INGEST_PKG_R3)
+    inp = _sample_ingest_input(document_slices=[], objects_only=True)
+    _assert_schema_valid(in_schema, inp)
+
+    def handler(call: dict) -> Any:
+        if call["interface"] == "scrutator.book_package.ingest/2":
+            assert call["args"]["objects_only"] is True
+            return {
+                "package_id": "pkg-book-001",
+                "namespace": "arcanada-books-kb",
+                "doc_ids": [],
+                "content_hashes": {},
+                "chunks_indexed": 0,
+                "objects_indexed": 1,
+                "edges_indexed": 1,
+                "unresolved_relations": 0,
+                "ingest_ms": 11.5,
+            }
+        if call["interface"] == "scrutator.chunks.list/2":
+            assert call["args"] == {
+                "namespace": "arcanada-books-kb",
+                "package_id": "pkg-book-001",
+                "include_content": False,
+            }
+            return [
+                {
+                    "chunk_id": "chk-obj-1",
+                    "chunk_index": 0,
+                    "content_preview": "",
+                    "metadata": {"package_id": "pkg-book-001"},
+                }
+            ]
+        raise AssertionError(f"Unexpected interface call: {call}")
+
+    res, recorded = _run_quickjs(source, inp, handler)
+    _assert_schema_valid(out_schema, res)
+    assert res["status"] == "ok"
+    assert res["verified"] is True
+    assert [c["interface"] for c in recorded] == [
+        "scrutator.book_package.ingest/2",
+        "scrutator.chunks.list/2",
+    ]
+
