@@ -8,7 +8,7 @@ Custodium Programs is a source library at bootstrap stage. No release is support
 
 Send a confidential report to **security@arcanada.ai**. Do not publish credential values, private endpoints, affected users' data or exploit details in a public issue. Provide a minimal synthetic reproducer, the affected revision, expected and observed behaviour, and a way to contact you.
 
-The ecosystem policy targets acknowledgement within 72 hours and triage within seven days. Remediation targets are 90 days for high or critical findings, 180 days for medium findings, and best effort for low findings. Coordinated public disclosure is targeted within 14 days after a fix or 120 days after the report, whichever comes first.
+The laboratory's policy targets acknowledgement within 72 hours and triage within seven days. Remediation targets are 90 days for high or critical findings, 180 days for medium findings, and best effort for low findings. Coordinated public disclosure is targeted within 14 days after a fix or 120 days after the report, whichever comes first.
 
 ## Design invariants
 
