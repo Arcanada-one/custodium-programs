@@ -49,6 +49,12 @@ python3 -m pytest -q tests
 
 Archival removes a revision from ordinary new selection while keeping what existing recovery and audit need. Revocation blocks execution under current policy. Restoring old bytes never restores an old permission.
 
+## About
+
+Custodium Programs is a project of the Laboratory of Autonomous Systems and Technologies (LAST), Arcanada: <https://arcanada.ai/en/>. Contact: mail@arcanada.ai.
+
+Project page: <https://arcanada.ai/en/ecosystem/custodium-arcana>.
+
 ## Licence
 
 MIT, as Custodium Arcana. See [LICENSE](LICENSE) and [CONTRIBUTING](CONTRIBUTING.md).
