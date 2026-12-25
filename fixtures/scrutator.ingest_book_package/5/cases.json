@@ -1,0 +1,316 @@
+{
+  "valid": [
+    {
+      "name": "bounded-book-package-v2-with-kc2-provenance-and-rights",
+      "input": {
+        "namespace": "arcanada-books-kb",
+        "package_id": "pkg-example-002",
+        "manifest_sha256": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "manifest": {
+          "schema_version": "book-package/2",
+          "book_id": "book-example-002",
+          "title": "Example Book KC2",
+          "language": "en",
+          "content_sha256": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "repository": "Arcanada-one/books-corpus",
+          "source_commit": "0123456789abcdef",
+          "relative_path": "books/example-002/manifest.json",
+          "revision_id": "rev-2",
+          "byte_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "semantic_content_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "generation_id": "gen-2026-12-21",
+          "kc2_admission": "admitted",
+          "semantics_status": "verified",
+          "extraction_status": "complete",
+          "quality_status": "clean",
+          "damage_place_count": 0,
+          "package_status": "ready",
+          "rights_license_class": "restricted_verbatim",
+          "publishable_layers": [
+            "objects",
+            "relations"
+          ],
+          "integrity_status": "verified",
+          "objects_only": true
+        },
+        "objects_only": true,
+        "batch_index": 0,
+        "batch_total": 1,
+        "document_slices": [],
+        "objects": [
+          {
+            "object_id": "obj-001",
+            "object_type": "claim",
+            "page": 1,
+            "content": "Structured claim.",
+            "metadata": {},
+            "origin": "extracted",
+            "presented_as_author": true,
+            "status": "active",
+            "qualifiers": {
+              "certainty": "high"
+            },
+            "conditions": [
+              "steady_state"
+            ],
+            "facets": [
+              "architecture"
+            ]
+          }
+        ],
+        "relations": [
+          {
+            "source_object_id": "obj-001",
+            "target_object_id": "obj-002",
+            "relation": "supports",
+            "weight": 0.9,
+            "page": 1,
+            "evidence": "Page 1 citation.",
+            "origin": "extracted",
+            "presented_as_author": false,
+            "status": "active",
+            "qualifiers": [
+              "direct"
+            ],
+            "conditions": {
+              "scope": "chapter_1"
+            },
+            "facets": [
+              "causal"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "backward-compatible-r1-payload",
+      "input": {
+        "namespace": "arcanada-books-kb",
+        "package_id": "pkg-example-001",
+        "manifest_sha256": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "manifest": {
+          "schema_version": "book-package/2",
+          "book_id": "book-example-001",
+          "title": "Example Book",
+          "language": "en",
+          "content_sha256": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "document_slices": [
+          {
+            "source_path": "books/pkg-example-001/document.md#part-0",
+            "content": "<a id=\"p0001\"></a>Chapter 1: Foundations."
+          }
+        ]
+      }
+    },
+    {
+      "name": "counted-by-sender",
+      "input": {
+        "namespace": "arcanada-books-kb",
+        "package_id": "pkg-example-001",
+        "manifest_sha256": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "manifest": {
+          "schema_version": "book-package/2",
+          "book_id": "book-example-001",
+          "title": "Example Book",
+          "language": "en",
+          "content_sha256": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "document_slices": [
+          {
+            "source_path": "books/pkg-example-001/document.md#part-0",
+            "content": "<a id=\"p0001\"></a>Chapter 1: Foundations."
+          }
+        ],
+        "chunker": "book-count1:000000000000000000000000",
+        "expected_chunks": 0
+      }
+    },
+    {
+      "name": "supplier-statement",
+      "input": {
+        "namespace": "arcanada-books-kb",
+        "package_id": "pkg-example-001",
+        "manifest_sha256": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "manifest": {
+          "schema_version": "book-package/2",
+          "book_id": "book-example-001",
+          "title": "Example Book",
+          "language": "en",
+          "content_sha256": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "document_slices": [
+          {
+            "source_path": "books/pkg-example-001/document.md#part-0",
+            "content": "<a id=\"p0001\"></a>Chapter 1: Foundations."
+          }
+        ],
+        "supplier": "Example Supplier"
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "negative-damage-place-count",
+      "input": {
+        "namespace": "arcanada-books-kb",
+        "package_id": "pkg-example-002",
+        "manifest_sha256": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "manifest": {
+          "schema_version": "book-package/2",
+          "book_id": "book-example-002",
+          "title": "Example Book",
+          "content_sha256": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "damage_place_count": -1
+        }
+      }
+    },
+    {
+      "name": "unexpected-extra-field",
+      "input": {
+        "namespace": "arcanada-books-kb",
+        "package_id": "pkg-example-002",
+        "manifest_sha256": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "manifest": {
+          "schema_version": "book-package/2",
+          "book_id": "book-example-002",
+          "title": "Example Book",
+          "content_sha256": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "bypass_auth": true
+      }
+    },
+    {
+      "name": "chunker-without-count",
+      "input": {
+        "namespace": "arcanada-books-kb",
+        "package_id": "pkg-example-001",
+        "manifest_sha256": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "manifest": {
+          "schema_version": "book-package/2",
+          "book_id": "book-example-001",
+          "title": "Example Book",
+          "language": "en",
+          "content_sha256": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "document_slices": [
+          {
+            "source_path": "books/pkg-example-001/document.md#part-0",
+            "content": "<a id=\"p0001\"></a>Chapter 1: Foundations."
+          }
+        ],
+        "chunker": "book-count1:000000000000000000000000"
+      }
+    },
+    {
+      "name": "count-without-chunker",
+      "input": {
+        "namespace": "arcanada-books-kb",
+        "package_id": "pkg-example-001",
+        "manifest_sha256": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "manifest": {
+          "schema_version": "book-package/2",
+          "book_id": "book-example-001",
+          "title": "Example Book",
+          "language": "en",
+          "content_sha256": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "document_slices": [
+          {
+            "source_path": "books/pkg-example-001/document.md#part-0",
+            "content": "<a id=\"p0001\"></a>Chapter 1: Foundations."
+          }
+        ],
+        "expected_chunks": 3
+      }
+    },
+    {
+      "name": "supplier-with-newline",
+      "input": {
+        "namespace": "arcanada-books-kb",
+        "package_id": "pkg-example-001",
+        "manifest_sha256": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "manifest": {
+          "schema_version": "book-package/2",
+          "book_id": "book-example-001",
+          "title": "Example Book",
+          "language": "en",
+          "content_sha256": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "document_slices": [
+          {
+            "source_path": "books/pkg-example-001/document.md#part-0",
+            "content": "<a id=\"p0001\"></a>Chapter 1: Foundations."
+          }
+        ],
+        "supplier": "Example\n"
+      }
+    },
+    {
+      "name": "supplier-too-long",
+      "input": {
+        "namespace": "arcanada-books-kb",
+        "package_id": "pkg-example-001",
+        "manifest_sha256": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "manifest": {
+          "schema_version": "book-package/2",
+          "book_id": "book-example-001",
+          "title": "Example Book",
+          "language": "en",
+          "content_sha256": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "document_slices": [
+          {
+            "source_path": "books/pkg-example-001/document.md#part-0",
+            "content": "<a id=\"p0001\"></a>Chapter 1: Foundations."
+          }
+        ],
+        "supplier": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      }
+    },
+    {
+      "name": "caller-from-sender",
+      "input": {
+        "namespace": "arcanada-books-kb",
+        "package_id": "pkg-example-001",
+        "manifest_sha256": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "manifest": {
+          "schema_version": "book-package/2",
+          "book_id": "book-example-001",
+          "title": "Example Book",
+          "language": "en",
+          "content_sha256": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "document_slices": [
+          {
+            "source_path": "books/pkg-example-001/document.md#part-0",
+            "content": "<a id=\"p0001\"></a>Chapter 1: Foundations."
+          }
+        ],
+        "verified_caller": "example/caller"
+      }
+    },
+    {
+      "name": "call-key-from-sender",
+      "input": {
+        "namespace": "arcanada-books-kb",
+        "package_id": "pkg-example-001",
+        "manifest_sha256": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "manifest": {
+          "schema_version": "book-package/2",
+          "book_id": "book-example-001",
+          "title": "Example Book",
+          "language": "en",
+          "content_sha256": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "document_slices": [
+          {
+            "source_path": "books/pkg-example-001/document.md#part-0",
+            "content": "<a id=\"p0001\"></a>Chapter 1: Foundations."
+          }
+        ],
+        "ingest_call_key": "x:0:0"
+      }
+    }
+  ]
+}

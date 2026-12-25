@@ -17,6 +17,7 @@ INGEST_PKG = ROOT / "programs/scrutator/scrutator.ingest_book_package/revisions/
 INGEST_PKG_R2 = ROOT / "programs/scrutator/scrutator.ingest_book_package/revisions/2"
 INGEST_PKG_R3 = ROOT / "programs/scrutator/scrutator.ingest_book_package/revisions/3"
 INGEST_PKG_R4 = ROOT / "programs/scrutator/scrutator.ingest_book_package/revisions/4"
+INGEST_PKG_R5 = ROOT / "programs/scrutator/scrutator.ingest_book_package/revisions/5"
 RETRIEVE_PKG = ROOT / "programs/scrutator/scrutator.hybrid_graph_retrieve/revisions/1"
 RETRIEVE_PKG_R2 = ROOT / "programs/scrutator/scrutator.hybrid_graph_retrieve/revisions/2"
 RETRIEVE_PKG_R3 = ROOT / "programs/scrutator/scrutator.hybrid_graph_retrieve/revisions/3"
@@ -1190,3 +1191,108 @@ def test_ingest_book_package_r4_objects_only_package_readback_compact():
         "scrutator.chunks.list/3",
     ]
 
+
+
+# =====================================================================
+# scrutator.ingest_book_package/5
+# =====================================================================
+
+
+def _first_ingest_call(pkg_dir: Path, inp: dict) -> tuple[dict, list[dict]]:
+    """Run until the ingest call is answered "unavailable": the program ends after that one call."""
+    _, source, _, _ = _load_pkg(pkg_dir)
+    return _run_quickjs(source, inp, lambda call: {"unavailable": True})
+
+
+def test_r5_forwards_chunker_count_and_supplier_unchanged():
+    extra = {"chunker": "book-count1:abc", "expected_chunks": 0, "supplier": "Example Supplier"}
+    inp = _sample_ingest_input(**extra)
+    _assert_schema_valid(_load_pkg(INGEST_PKG_R5)[2], inp)
+    _, calls = _first_ingest_call(INGEST_PKG_R5, inp)
+    assert calls[0]["interface"] == "scrutator.book_package.ingest/3"
+    assert {k: calls[0]["args"][k] for k in extra} == extra
+
+
+def test_r5_without_the_new_fields_sends_the_same_request_as_r4():
+    inp = _sample_ingest_input()
+    old = _first_ingest_call(INGEST_PKG_R4, inp)[1]
+    new = _first_ingest_call(INGEST_PKG_R5, inp)[1]
+    assert new[0]["args"] == old[0]["args"]
+
+
+@pytest.mark.parametrize(
+    "extra",
+    [
+        {"chunker": "book-count1:abc"},
+        {"expected_chunks": 3},
+        {"supplier": "x\n"},
+        {"supplier": "x\u0085y"},
+        {"supplier": "x" * 129},
+        {"supplier": ""},
+    ],
+)
+def test_r5_refuses_before_any_call(extra):
+    inp = _sample_ingest_input(**extra)
+    assert _schema_errors(INGEST_PKG_R5, inp)
+    res, calls = _first_ingest_call(INGEST_PKG_R5, inp)
+    assert (res["status"], calls) == ("failed", [])
+
+
+@pytest.mark.parametrize("key", ["verified_caller", "ingest_call_key", "supplier_stated_by_sender"])
+def test_r5_refuses_reserved_names_in_object_metadata(key):
+    inp = _sample_ingest_input()
+    inp["objects"][0]["metadata"] = {key: "forged"}
+    assert _schema_errors(INGEST_PKG_R5, inp)
+    res, calls = _first_ingest_call(INGEST_PKG_R5, inp)
+    assert (res["status"], calls) == ("failed", [])
+
+
+@pytest.mark.parametrize("key", ["verified_caller", "ingest_call_key"])
+def test_r5_input_is_closed_to_caller_fields(key):
+    """A guard, not a new behaviour: r4 refuses unknown names too."""
+    assert _schema_errors(INGEST_PKG_R5, _sample_ingest_input(**{key: "forged"}))
+
+
+def _schema_errors(pkg_dir: Path, instance: dict) -> list:
+    sys.path.insert(0, str(ROOT / "tools"))
+    import schema_policy
+
+    return list(schema_policy.closed_validator(_load_pkg(pkg_dir)[2]).iter_errors(instance))
+
+
+def _loader_shaped_input() -> dict:
+    """The fields the book loader sends beyond the r4 schema, with made-up values."""
+    inp = _sample_ingest_input()
+    generation = {"run_id": "run-1", "tool": "t", "tool_version": "1"}
+    inp["manifest"].update(dict.fromkeys(("repository", "source_commit", "relative_path", "revision_id",
+                                          "semantic_content_digest", "generation_id")))
+    inp["objects"][0].update(page_end=2, text_language="eng", generation=generation, kc2_admission="not_measured",
+                             semantic_facets={"aboutness": {}}, origin=None, facets=None)
+    inp["relations"][0].update(relation_id="rel-1", generation=generation, kc2_admission="not_measured",
+                               properties={"note": "x"})
+    return inp
+
+
+def test_r5_accepts_and_forwards_the_loaders_row_fields_and_null_provenance():
+    inp = _loader_shaped_input()
+    assert not _schema_errors(INGEST_PKG_R5, inp)
+    _, calls = _first_ingest_call(INGEST_PKG_R5, inp)
+    for key in ("manifest", "objects", "relations"):
+        assert calls[0]["args"][key] == inp[key]
+
+
+def test_r5_still_refuses_unknown_row_fields():
+    for coll in ("objects", "relations"):
+        inp = _loader_shaped_input()
+        inp[coll][0]["another_field"] = 1
+        assert _schema_errors(INGEST_PKG_R5, inp)
+
+
+@pytest.mark.parametrize("key", ["verified_caller", "ingest_call_key", "supplier_stated_by_sender"])
+def test_r5_refuses_reserved_names_in_relation_properties(key):
+    inp = _loader_shaped_input()
+    inp["relations"][0]["properties"] = {key: "forged"}
+    assert _schema_errors(INGEST_PKG_R5, inp)
+    res, calls = _first_ingest_call(INGEST_PKG_R5, inp)
+    assert (res["status"], calls) == ("failed", [])
+    assert "relations[].properties" in res["reason"]
