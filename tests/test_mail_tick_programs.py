@@ -1,4 +1,4 @@
-"""mail.tick.open r1 and mail.tick.close r1, run through the real Custodium Gateway.
+"""mail.tick.open r2 and mail.tick.close r1, run through the real Custodium Gateway.
 
 The host (QuickJS worker, rights, contract digests, ledger, idempotency keys, output checks) is the one of the
 `custodium` package. Only the mail service and the card service are stand-ins, and they refuse the way the HTTP
@@ -44,6 +44,7 @@ OPS = {  # operation id: (project, risk, idempotency, input, output)
                                   _out("agent", "total", "direct", "broadcast", "mentions", "channels")),
     "mail.mailbox.peek_direct": (MAIL, "read", "read_only", _in(channel=STR, limit=INT),
                                  _out("agent", "messages", "count")),
+    "mail.mailbox.get_history": (MAIL, "read", "read_only", _in(direct_only=BOOL, limit=INT), {"type": "array"}),
     "mail.mailbox.get_thread": (MAIL, "read", "read_only", _in(["message_id"], message_id=INT),
                                 _out("thread_id", "messages")),
     "mail.mailbox.send_message": (MAIL, "write_reversible", "target_key",
@@ -128,6 +129,10 @@ class Service:
         return {"agent": "alpha", "messages": [dict(self.letters[i - 1]) for i in ids], "count": len(ids),
                 "remaining": len(self.unread)}
 
+    def mail_mailbox_get_history(self, args):  # the newest page, oldest first, received letters only, read ones too
+        assert args["direct_only"] is True
+        return [dict(m) for m in self.letters if m["to_agent"] == "alpha"][-args.get("limit", 50):]
+
     def mail_mailbox_get_thread(self, args):
         mid = args["message_id"]
         if not 1 <= mid <= len(self.letters):
@@ -166,8 +171,11 @@ class Service:
         return None  # the service's POST returns no body
 
 
-def _package(program_id):
-    d = ROOT / "programs/mail" / program_id / "revisions/1"
+REVISION = {"mail.tick.open": "2", "mail.tick.close": "1"}
+
+
+def _package(program_id, revision=None):
+    d = ROOT / "programs/mail" / program_id / "revisions" / (revision or REVISION[program_id])
     m = json.loads((d / "manifest.json").read_text())
     return {"program_id": m["program_id"], "revision": m["revision"], "title": m["title"], "purpose": m["purpose"],
             "requires": [x["ref"] for x in m["dependencies"]], "max_risk_class": m["effects"]["max_risk_class"],
@@ -283,9 +291,33 @@ def test_more_mail_than_the_limit_is_flagged(world):
         svc.add("beta", f"Invented question {i}.")
     svc.broadcast = 2
     r = _open(gw, limit=3)["result"]
-    assert [x["id"] for x in r["letters"]] == [1, 2, 3] and r["letters_not_shown"] == 4
+    assert [x["id"] for x in r["letters"]] == [5, 6, 7] and r["letters_not_shown"] == 4
     assert r["cut"] is True and {"letters", "non_direct_unread_not_shown"} <= set(r["cuts"])
     say("more than the limit", f"3 shown, letters_not_shown 4, cuts {r['cuts']}")
+
+
+def test_the_newest_letter_is_shown_with_a_long_backlog(world):
+    gw, svc, cat = world
+    for i in range(60):
+        svc.add("beta", f"Invented question {i}.")
+    r = _open(gw, limit=10)["result"]
+    assert [x["id"] for x in r["letters"]] == list(range(51, 61)) and r["letters_source"] == "newest_direct"
+    assert r["letters_not_shown"] == 50 and "letters" in r["cuts"] and r["card"]["title"] == "Invented card"
+    assert len(svc.unread) == 60 and len(svc.calls) == 5
+    cat.register_program(*_package("mail.tick.open", "1"))
+    old = _run(gw, "mail.tick.open", {**BASE, "limit": 10}, revision="1")["result"]
+    assert 60 not in [x["id"] for x in old["letters"]]  # the fault of revision 1
+    say("long backlog", "60 unread, limit 10: letters 51 to 60; revision 1 showed 1 to 10")
+
+
+def test_exactly_the_limit_stays_with_the_unread_letters(world):
+    gw, svc, _ = world
+    for i in range(3):
+        svc.add("beta", f"Invented question {i}.")
+    r = _open(gw, limit=3)["result"]
+    assert r["letters_source"] == "unread" and r["letters_not_shown"] == 0
+    assert "mail.mailbox.get_history" not in svc.names()
+    say("exactly the limit", "source unread, no history call")
 
 
 def test_long_texts_are_cut_and_the_output_stays_in_budget(world):

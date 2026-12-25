@@ -1,0 +1,72 @@
+{
+  "program": "mail.tick.open/2",
+  "note": "Invented parameter sets; no real roles, cards or letters.",
+  "valid": [
+    {
+      "name": "mail only",
+      "input": {
+        "mail_project_id": "collective-mailbox"
+      }
+    },
+    {
+      "name": "mail and card with bounds",
+      "input": {
+        "mail_project_id": "collective-mailbox",
+        "card_project_id": "arcanada-muneral",
+        "task_id": "00000000-0000-4000-8000-000000000001",
+        "limit": 3,
+        "max_threads": 2,
+        "comments": 4
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "caller-supplied agent",
+      "input": {
+        "mail_project_id": "collective-mailbox",
+        "agent": "alpha"
+      }
+    },
+    {
+      "name": "caller-supplied peek",
+      "input": {
+        "mail_project_id": "collective-mailbox",
+        "peek": false
+      }
+    },
+    {
+      "name": "limit zero",
+      "input": {
+        "mail_project_id": "collective-mailbox",
+        "limit": 0
+      }
+    },
+    {
+      "name": "limit above 50",
+      "input": {
+        "mail_project_id": "collective-mailbox",
+        "limit": 51
+      }
+    },
+    {
+      "name": "card without its project",
+      "input": {
+        "mail_project_id": "collective-mailbox",
+        "task_id": "00000000-0000-4000-8000-000000000001"
+      }
+    },
+    {
+      "name": "card id that is not a uuid",
+      "input": {
+        "mail_project_id": "collective-mailbox",
+        "card_project_id": "arcanada-muneral",
+        "task_id": "card-1"
+      }
+    },
+    {
+      "name": "missing mail project",
+      "input": {}
+    }
+  ]
+}
