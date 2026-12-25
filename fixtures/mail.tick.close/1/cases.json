@@ -1,0 +1,151 @@
+{
+  "program": "mail.tick.close/1",
+  "note": "Invented parameter sets; no real roles, cards or letters.",
+  "valid": [
+    {
+      "name": "replies, comment and marks",
+      "input": {
+        "mail_project_id": "collective-mailbox",
+        "card_project_id": "arcanada-muneral",
+        "task_id": "00000000-0000-4000-8000-000000000001",
+        "replies": [
+          {
+            "in_reply_to": 5,
+            "body": "Done."
+          }
+        ],
+        "comment": "Tick done.",
+        "mark_handled": [
+          5
+        ]
+      }
+    },
+    {
+      "name": "comment only",
+      "input": {
+        "mail_project_id": "collective-mailbox",
+        "card_project_id": "arcanada-muneral",
+        "task_id": "00000000-0000-4000-8000-000000000001",
+        "comment": "Nothing asked."
+      }
+    },
+    {
+      "name": "marks only",
+      "input": {
+        "mail_project_id": "collective-mailbox",
+        "mark_handled": [
+          7
+        ]
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "nothing to do",
+      "input": {
+        "mail_project_id": "collective-mailbox"
+      }
+    },
+    {
+      "name": "empty reply list",
+      "input": {
+        "mail_project_id": "collective-mailbox",
+        "replies": []
+      }
+    },
+    {
+      "name": "caller-supplied recipient",
+      "input": {
+        "mail_project_id": "collective-mailbox",
+        "replies": [
+          {
+            "in_reply_to": 5,
+            "body": "x",
+            "to_agent": "beta"
+          }
+        ]
+      }
+    },
+    {
+      "name": "caller-supplied sender",
+      "input": {
+        "mail_project_id": "collective-mailbox",
+        "from_agent": "alpha",
+        "mark_handled": [
+          7
+        ]
+      }
+    },
+    {
+      "name": "empty reply body",
+      "input": {
+        "mail_project_id": "collective-mailbox",
+        "replies": [
+          {
+            "in_reply_to": 5,
+            "body": ""
+          }
+        ]
+      }
+    },
+    {
+      "name": "comment without a card",
+      "input": {
+        "mail_project_id": "collective-mailbox",
+        "comment": "x"
+      }
+    },
+    {
+      "name": "eleven replies",
+      "input": {
+        "mail_project_id": "collective-mailbox",
+        "replies": [
+          {
+            "in_reply_to": 1,
+            "body": "x"
+          },
+          {
+            "in_reply_to": 2,
+            "body": "x"
+          },
+          {
+            "in_reply_to": 3,
+            "body": "x"
+          },
+          {
+            "in_reply_to": 4,
+            "body": "x"
+          },
+          {
+            "in_reply_to": 5,
+            "body": "x"
+          },
+          {
+            "in_reply_to": 6,
+            "body": "x"
+          },
+          {
+            "in_reply_to": 7,
+            "body": "x"
+          },
+          {
+            "in_reply_to": 8,
+            "body": "x"
+          },
+          {
+            "in_reply_to": 9,
+            "body": "x"
+          },
+          {
+            "in_reply_to": 10,
+            "body": "x"
+          },
+          {
+            "in_reply_to": 11,
+            "body": "x"
+          }
+        ]
+      }
+    }
+  ]
+}

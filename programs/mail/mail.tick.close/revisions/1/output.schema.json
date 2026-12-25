@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "status": {
+      "enum": [
+        "ok",
+        "failed"
+      ]
+    },
+    "reason": {
+      "type": "string",
+      "maxLength": 240
+    },
+    "sent": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "in_reply_to": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "id": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "in_reply_to",
+          "id"
+        ]
+      },
+      "maxItems": 10
+    },
+    "skipped": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "in_reply_to": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "reason": {
+            "enum": [
+              "already_sent",
+              "already_answered",
+              "repeated_in_input"
+            ]
+          },
+          "id": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "in_reply_to",
+          "reason",
+          "id"
+        ]
+      },
+      "maxItems": 10
+    },
+    "comment": {
+      "enum": [
+        "added",
+        "already_there",
+        "none"
+      ]
+    },
+    "marked_handled": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "maxItems": 20
+    },
+    "marks_read": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "status",
+    "sent",
+    "skipped",
+    "comment",
+    "marked_handled",
+    "marks_read"
+  ]
+}

@@ -1,0 +1,91 @@
+{
+  "schema": "custodium.library-package/1",
+  "program_id": "mail.tick.close",
+  "revision": "1",
+  "semver": "0.1.0",
+  "title": "Mail tick, after judgement: send replies, comment the card, mark handled",
+  "purpose": "Send the replies handed in, comment the card and mark the named letters handled (read). Reads first: an already answered letter gets no second reply, and a comment that is already there is not repeated.",
+  "tags": [
+    "mail",
+    "mailbox",
+    "tick",
+    "card",
+    "write"
+  ],
+  "use_cases": [
+    "Finish a mail tick in one call",
+    "Send several replies with a duplicate check",
+    "Comment the card and acknowledge letters after answering"
+  ],
+  "runtime": {
+    "profile": "pure-step/1",
+    "abi": "step(input,state)"
+  },
+  "entrypoint": "step.js",
+  "source_closure": [
+    {
+      "path": "step.js",
+      "sha256": "956252f9cf6129160bce5bea454a9a8b49459a8916d80f2c27ff1edb82887fee",
+      "media_type": "text/javascript",
+      "bytes": 6566
+    },
+    {
+      "path": "input.schema.json",
+      "sha256": "ccc5fdac9c68e5a5b750d0d7725bf133159de7742908137f601e0b8622a3756b",
+      "media_type": "application/schema+json",
+      "bytes": 1674
+    },
+    {
+      "path": "output.schema.json",
+      "sha256": "9ab7553482d48d01a3ab515cc6b8047da7f6098da1c68ff0346c1192e9601221",
+      "media_type": "application/schema+json",
+      "bytes": 1842
+    }
+  ],
+  "input_schema": "input.schema.json",
+  "output_schema": "output.schema.json",
+  "dependencies": [
+    {
+      "kind": "interface",
+      "ref": "mail.mailbox.get_thread/1"
+    },
+    {
+      "kind": "interface",
+      "ref": "mail.mailbox.unread_count/1"
+    },
+    {
+      "kind": "interface",
+      "ref": "muneral.task.comments.list/1"
+    },
+    {
+      "kind": "interface",
+      "ref": "mail.mailbox.send_message/1"
+    },
+    {
+      "kind": "interface",
+      "ref": "muneral.task.comment.add/1"
+    },
+    {
+      "kind": "interface",
+      "ref": "mail.mailbox.set_message_state/1"
+    }
+  ],
+  "effects": {
+    "max_risk_class": "write_reversible",
+    "kinds": [
+      "read",
+      "write",
+      "message"
+    ]
+  },
+  "budgets": {
+    "max_calls": 43,
+    "wall_time_ms": 120000,
+    "memory_mib": 64,
+    "max_output_bytes": 262144
+  },
+  "provenance": {
+    "authoring_basis": "generated-reviewed",
+    "license": "MIT"
+  }
+}

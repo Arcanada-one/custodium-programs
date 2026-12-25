@@ -1,0 +1,85 @@
+{
+  "schema": "custodium.library-package/1",
+  "program_id": "mail.tick.open",
+  "revision": "1",
+  "semver": "0.1.0",
+  "title": "Mail tick, before judgement: unread direct letters, threads, card",
+  "purpose": "One bounded read for a mail tick: unread counts, unread direct letters without marking them read, their threads, and the card with its newest comments. What is shortened or left out is flagged.",
+  "tags": [
+    "mail",
+    "mailbox",
+    "tick",
+    "card",
+    "read-only"
+  ],
+  "use_cases": [
+    "Start a mail tick in one call",
+    "Peek unread direct letters with their thread context",
+    "Read a card and its newest comments together with the mail"
+  ],
+  "runtime": {
+    "profile": "pure-step/1",
+    "abi": "step(input,state)"
+  },
+  "entrypoint": "step.js",
+  "source_closure": [
+    {
+      "path": "step.js",
+      "sha256": "9cb73f676922c83348af9e6ca91cc95156e635855d73849ebf628cf2d34d7bd5",
+      "media_type": "text/javascript",
+      "bytes": 8911
+    },
+    {
+      "path": "input.schema.json",
+      "sha256": "bf1e5c56b8ec7096f91300b09027715ec13682899c0053e0f53831a91d1c8953",
+      "media_type": "application/schema+json",
+      "bytes": 1354
+    },
+    {
+      "path": "output.schema.json",
+      "sha256": "2cac48c3dc45b8639cfe6a37ebffa2fc333f69ad651690f099018843ba457f47",
+      "media_type": "application/schema+json",
+      "bytes": 6920
+    }
+  ],
+  "input_schema": "input.schema.json",
+  "output_schema": "output.schema.json",
+  "dependencies": [
+    {
+      "kind": "interface",
+      "ref": "mail.mailbox.unread_count/1"
+    },
+    {
+      "kind": "interface",
+      "ref": "mail.mailbox.peek_direct/1"
+    },
+    {
+      "kind": "interface",
+      "ref": "mail.mailbox.get_thread/1"
+    },
+    {
+      "kind": "interface",
+      "ref": "muneral.task.get/1"
+    },
+    {
+      "kind": "interface",
+      "ref": "muneral.task.comments.list/1"
+    }
+  ],
+  "effects": {
+    "max_risk_class": "read",
+    "kinds": [
+      "read"
+    ]
+  },
+  "budgets": {
+    "max_calls": 14,
+    "wall_time_ms": 60000,
+    "memory_mib": 64,
+    "max_output_bytes": 524288
+  },
+  "provenance": {
+    "authoring_basis": "generated-reviewed",
+    "license": "MIT"
+  }
+}

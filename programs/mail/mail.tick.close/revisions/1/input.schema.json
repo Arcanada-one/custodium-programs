@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "mail_project_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+      "maxLength": 64
+    },
+    "card_project_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+      "maxLength": 64
+    },
+    "task_id": {
+      "type": "string",
+      "maxLength": 36,
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "replies": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "in_reply_to": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "body": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 8000
+          }
+        },
+        "required": [
+          "in_reply_to",
+          "body"
+        ]
+      },
+      "maxItems": 10,
+      "minItems": 1
+    },
+    "comment": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 8000
+    },
+    "mark_handled": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "maxItems": 20,
+      "minItems": 1,
+      "uniqueItems": true
+    }
+  },
+  "required": [
+    "mail_project_id"
+  ],
+  "dependentRequired": {
+    "comment": [
+      "task_id",
+      "card_project_id"
+    ]
+  },
+  "anyOf": [
+    {
+      "required": [
+        "replies"
+      ]
+    },
+    {
+      "required": [
+        "comment"
+      ]
+    },
+    {
+      "required": [
+        "mark_handled"
+      ]
+    }
+  ]
+}
